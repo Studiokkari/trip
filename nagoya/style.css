@@ -313,3 +313,79 @@ header{border:0;box-shadow:none}
 /* All populated itinerary titles share the same blue type; only linked places are underlined. */
 .slot-content .slot-main,.slot-content button{color:var(--blue);font-weight:750}
 #map,#detail,.place-card,.meal-place{scroll-margin-top:76px}
+
+
+/* Travel-first view: live route sheet, route chain, and precise daily agenda. */
+.map-panel{position:static;overflow:visible}
+.list-panel{min-width:0}
+.journey-panel{padding:18px 15px 20px;border-bottom:1px solid var(--line);scroll-margin-top:66px}
+.journey-heading,.detail-sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.journey-heading h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.045em}
+.journey-heading a,.detail-sheet-heading a{white-space:nowrap}
+.network{display:flex;flex-direction:column;gap:0}
+.network-mode{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start;padding:13px 0;gap:12px;border-bottom:1px solid var(--line)}
+.network-mode:first-child{padding-top:3px}
+.network-mode:last-child{border-bottom:0}
+.network-mode-name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750;line-height:1.4;min-width:0}
+.network-mode-name i,.route-legend i{width:16px;height:4px;border-radius:10px;display:inline-block;background:var(--route-color);flex-shrink:0}
+.network-links{display:grid;gap:10px;min-width:0}
+.network-link{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:7px;align-items:center}
+.network-node{display:block;color:var(--ink);background:none;font-size:14px;font-weight:700;text-align:left;line-height:1.35;padding:0;overflow-wrap:anywhere}
+button.network-node:hover,button.route-stop-label:hover{color:var(--blue)}
+.network-connector{color:var(--route-color);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;font-weight:800}
+.route-legend{width:100%;display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:12px;padding-top:12px}
+.route-legend:empty{display:none}
+.route-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.route-note{font-size:13px;line-height:1.65;color:var(--muted);margin:12px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.route-timeline{padding:0 1px;display:flex;flex-direction:column}
+.route-stop{display:flex;align-items:center;gap:12px;min-height:44px;padding:3px 0;min-width:0}
+.route-stop-icon{display:flex;align-items:center;justify-content:center;color:var(--blue);width:37px;height:37px;flex:0 0 37px}
+.route-stop-icon[data-category="관광"]{color:#74C93A}
+.route-stop-icon[data-category="쇼핑"]{color:#ED2799}
+.route-stop-icon[data-category="숙소"]{color:#7900F4}
+.route-stop-icon .picto{width:29px;height:29px}
+.route-stop-label{color:var(--ink);font-size:19px;font-weight:800;letter-spacing:-.045em;text-align:left;line-height:1.35;padding:0;background:none;min-width:0;overflow-wrap:anywhere}
+.route-leg{display:grid;grid-template-columns:37px minmax(0,1fr);gap:12px;align-items:stretch;min-width:0}
+.leg-line{position:relative;width:100%;height:100%;min-height:52px}
+.leg-line:after{content:"";position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;border-radius:3px;background:var(--route-color)}
+.leg-body{padding:9px 0 12px;min-width:0}
+.leg-head{display:flex;gap:7px 10px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:#596572}
+.leg-head strong{font-weight:750;color:#344154}
+.leg-meta{margin-top:5px;display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.leg-meta b{font-weight:800;font-size:15px;color:var(--ink)}
+.journey-book{display:inline-flex;align-items:center;gap:4px;color:var(--blue);font-weight:750;font-size:12px;padding:6px 8px;border-radius:7px;background:#F0F6FF;white-space:nowrap;line-height:1.3}
+.leg-body p{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+.route-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;padding:12px 14px;background:#F1F6FF;border-radius:10px;font-size:13px;line-height:1.4;color:#53647B}
+.route-total b{font-size:17px;color:var(--blue);text-align:right;white-space:nowrap}
+#transport-lines{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none}
+#transport-lines svg{display:block}
+.map-route-note{margin:8px 8px 12px;font-size:11px;color:var(--muted);line-height:1.5}
+.detail-sheet-heading{padding:8px 5px 12px;margin:0;border-bottom:1px solid var(--line)}
+.detail-sheet-heading h3{font-size:17px;letter-spacing:-.04em;margin:0}
+.trip-day-summary{background:#fff;border-bottom:1px solid var(--line);width:100%;padding:16px 6px;display:grid;gap:7px;text-align:left;border-radius:0;color:var(--ink)}
+.trip-day-summary:hover{background:#F6F9FF}
+.summary-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.summary-top b{font-size:18px;font-weight:800;color:var(--blue)}
+.trip-day-summary>strong{font-size:15px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
+.summary-fare{font-size:12px;color:var(--muted);font-weight:400}
+.detail-route-row{padding:15px 5px;display:grid;grid-template-columns:minmax(80px,25%) minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);align-items:start}
+.detail-time{color:#596574;font-size:13px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.detail-route-content{min-width:0}
+.detail-main{color:var(--blue);font-weight:750;font-size:16px;line-height:1.45;text-align:left;background:none;padding:0;overflow-wrap:anywhere}
+button.detail-place{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.detail-description{font-size:13px;line-height:1.55;margin:5px 0;color:#596574;font-weight:400;overflow-wrap:anywhere}
+.detail-small{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px}
+.detail-cost{font-size:13px;color:#596574;font-weight:400}
+.coarse-plan{padding:14px 5px 0;color:var(--muted);font-size:13px}
+.coarse-plan summary{cursor:pointer;font-weight:700;color:#53647B;padding:6px 0 12px}
+@media(min-width:901px){.workspace{grid-template-columns:minmax(0,1.06fr) minmax(365px,1fr);gap:26px}.map-panel #map{height:clamp(340px,49vh,560px)}}
+@media(max-width:540px){
+ .journey-panel{padding:17px 5px 15px}.journey-heading h2{font-size:20px}
+ .network-mode{grid-template-columns:95px minmax(0,1fr);gap:8px;padding:12px 0}
+ .network-mode-name,.network-node{font-size:12px}
+ .network-link{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:5px}
+ .route-stop-label{font-size:17px}.leg-head{font-size:13px}.leg-body p{font-size:12px}
+ .route-stop-icon{width:33px;height:33px;flex-basis:33px}.route-leg{grid-template-columns:33px minmax(0,1fr)}
+ .route-total{padding:11px 10px}.route-total b{font-size:15px}
+ .detail-route-row{grid-template-columns:minmax(64px,24%) minmax(0,1fr);gap:10px;padding:14px 3px}.detail-main{font-size:15px}
+}
