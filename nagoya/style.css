@@ -16,7 +16,7 @@
 [data-category="관광"]{--category-bg:#4B981D;--category-fg:#FFFFFF}
 [data-category="쇼핑"]{--category-bg:#E23795;--category-fg:#FFF2FA}
 [data-category="교통"]{--category-bg:#287BF4;--category-fg:#EAF0FD}
-[data-category="음식점"]{--category-bg:#F7C928;--category-fg:#5B4300}
+[data-category="음식점"]{--category-bg:#FFD400;--category-fg:#FFFFFF}
 [data-category="카페"]{--category-bg:#96603A;--category-fg:#FFF1E7}
 [data-category="숙소"]{--category-bg:#7854CC;--category-fg:#F1EAFF}
 [data-category="기타"]{--category-bg:#52677F;--category-fg:#EEF2F6}
@@ -28,8 +28,8 @@
 .meal-day{margin-bottom:10px}
 .meal-row{display:flex;align-items:center;gap:12px;border-top:1px solid #edf0f4;padding:12px 0;min-width:0}
 .meal-row:last-child{padding-bottom:0}
-.meal-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#F7C928;color:#5B4300}
-.marker[data-meal]{background:#F7C928;color:#5B4300}
+.meal-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#FFD400;color:#FFFFFF}
+.marker[data-meal]{background:#FFD400;color:#FFFFFF}
 .meal-badge .picto{width:23px;height:23px}
 .meal-slot{min-width:0;flex:1}
 .meal-slot strong{display:block;font-size:13px;color:var(--muted);line-height:1.3;margin-bottom:3px}
@@ -306,3 +306,6 @@ header{border:0;box-shadow:none}
 
 /* Lodging uses the same circular pictogram in its own tab, place filter and map. */
 #lodging-list{padding-top:12px}.lodging-card .lodging-date{font-size:13px;color:var(--muted);line-height:1.45;margin:4px 0 0}.lodging-card h3{margin-bottom:0}#lodging-location-status{padding:0 0 8px;color:var(--muted);line-height:1.5}.tabs .tab{min-width:0}@media(max-width:540px){.tabs{gap:3px;padding:7px 4px}.tab{font-size:14px;padding:10px 3px}.tab span{font-size:11px}}
+
+/* Vivid forsythia yellow with white cutlery; a tiny neutral halo keeps the white strokes readable. */
+.category-icon[data-category="음식점"] .picto,.marker[data-category="음식점"] .picto,.marker[data-meal] .picto,.meal-badge .picto{stroke-width:2;filter:drop-shadow(0 0 .65px rgba(24,33,46,.85)) drop-shadow(0 .45px .45px rgba(24,33,46,.45))}
