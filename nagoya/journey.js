@@ -38,31 +38,122 @@ function fareSum(rows){
  for(const r of rows){const s=String(r[6]??"").replace(/,/g,"").trim(),m=s.match(/^(\d+)(?:\s*[~–-]\s*(\d+))?$/);if(!m){unknown=true;continue}low+=+m[1];high+=+(m[2]||m[1])}
  const f=n=>n.toLocaleString("en-US");return (low===high?f(low):f(low)+"~"+f(high))+"엔"+(unknown?" + 미정":"");
 }
-function bindJourney(){ $$("[data-journey-place]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.journeyPlace,true));$$("[data-open-day]").forEach(b=>b.onclick=()=>{filterDay=b.dataset.openDay;selection=null;filterCat="전체";search="";scheduleFocus=null;switchTab("itinerary");render();fitMap();revealIfNeeded($("#view-tabs"))}) }
+function bindJourney(){
+ $$("[data-journey-place]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.journeyPlace,true));
+ $$("[data-open-day]").forEach(b=>b.onclick=()=>changeDay(b.dataset.openDay,true));
+}
 function overviewRows(rows){
  const unique=new Map();for(const r of rows){const mi=modeInfo(r[4]);if(mi.key==="walk")continue;const k=mi.key+"|"+[r[2],r[3]].sort().join("|");if(!unique.has(k))unique.set(k,r)}
  return TRANSIT.map(m=>{const rr=[...unique.values()].filter(r=>modeInfo(r[4]).key===m.key);if(!rr.length)return "";return '<div class="network-mode"><span class="network-mode-name"><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span><div class="network-links">'+rr.map(r=>'<div class="network-link">'+placeButton(r[2],r[2],"network-node")+'<span class="network-connector" style="--route-color:'+m.color+'"><span>↔</span></span>'+placeButton(r[3],r[3],"network-node")+'</div>').join("")+'</div></div>'}).join("");
 }
+// Merge the route sheet and the detailed activity sheet into one ordered timeline.
+// A station can appear more than once; ordered matching preserves round trips.
+function routeNodes(rows){
+ const nodes=[];
+ for(const r of rows){
+  if(!nodes.length||matchKey(nodes.at(-1).name)!==matchKey(r[2]))nodes.push({name:r[2],incoming:null});
+  nodes.push({name:r[3],incoming:r});
+ }
+ return nodes;
+}
+function activityPlace(row,day){
+ if(/숙소|호텔|체크인|체크아웃/.test(row[2])&&!/공항|항공/.test(row[2])){
+  const hotel=all().find(p=>p.category==="숙소"&&dateList(p).includes(day)&&coordsOK(p));
+  return hotel||null;
+ }
+ return exactPlace(row[3])||null;
+}
+function samePlace(a,b){const x=exactPlace(a),y=exactPlace(b);return !!a&&!!b&&(matchKey(a)===matchKey(b)||(x&&y&&x.id===y.id))}
+function isStay(row){return /숙소|호텔|체크인|체크아웃/.test(row[2])&&!/공항|항공/.test(row[2])}
+function aligns(node,row){
+ if(!samePlace(node.name,row[3]))return false;
+ // A hotel activity at a transit hub is not itself the hub.
+ if(isStay(row)&&!row[4]&&!row[5]&&!/이동|버스센터/.test(row[2]))return false;
+ return true;
+}
+function alignDetails(nodes,details){
+ const n=nodes.length,m=details.length;const dp=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let k=m-1;k>=0;k--)dp[i][k]=Math.max(dp[i+1][k],dp[i][k+1],aligns(nodes[i],details[k])?1+dp[i+1][k+1]:-1);
+ const matches=new Map();let i=0,k=0;
+ while(i<n&&k<m){
+  if(aligns(nodes[i],details[k])&&dp[i][k]===dp[i+1][k+1]+1){matches.set(i,k);i++;k++}
+  else if(dp[i+1][k]>dp[i][k+1])i++;else k++;
+ }
+ return matches;
+}
+function timeText(value){
+ const s=String(value||"").trim();
+ if(!s||/^(미정|시간 미정|00:00)$/.test(s))return "미정";
+ return /\d{1,2}:\d{2}/.test(s)?s:s+" (미정)";
+}
+function nodeTime(node,row){
+ if(!row)return "미정";
+ const time=String(row[1]||"").trim();
+ if(node.incoming&&row[4]&&samePlace(node.name,row[3])&&modeInfo(node.incoming[4]).key!=="walk"){
+  // A transport event's departure time is not its destination's arrival time.
+  const pair=time.match(/^(\d{1,2}:\d{2})\s*[–—~\-→]\s*(\d{1,2}:\d{2})(.*)$/);
+  return pair?pair[2]+pair[3]:"미정";
+ }
+ return timeText(time);
+}
+function eventCategory(row,p){
+ if(isStay(row))return "숙소";
+ if(/점심|저녁|아침\s*식사|조식|석식|식당|히다규|카페/.test(row[2]))return "음식점";
+ if(p)return p.category;
+ if(/공항|역\s*이동|버스|지하철|열차/.test(row[2]))return "교통";
+ if(/쇼핑|백화점/.test(row[2]))return "쇼핑";
+ return "관광";
+}
+function timelineStop(name,time,p,category,extra="",iconName=name){
+ const cat=category||p?.category||"교통",label=p?'<button class="route-stop-label" type="button" data-journey-place="'+esc(p.id)+'">'+esc(name)+'</button>':'<span class="route-stop-label">'+esc(name)+'</span>';
+ const icon=/국제공항/.test(iconName)?journeyIcon(iconName):pictogram(cat);
+ return '<div class="route-visit"><div class="route-stop"><span class="route-stop-icon" data-category="'+esc(cat)+'">'+icon+'</span><div class="route-stop-main"><span class="route-time">'+esc(time)+'</span>'+label+'</div></div>'+extra+'</div>';
+}
+function activityExtra(row,notes=true,omitCost=false){
+ const cost=!omitCost&&row[4]?'<b>'+esc(fareText(row[4]))+'</b>':"",link=!omitCost?tourLink(row[5],"예약·안내"):"";
+ return cost||link||(notes&&row[6])?'<div class="visit-extra">'+(cost||link?'<div class="leg-meta">'+cost+link+'</div>':"")+(notes&&row[6]?'<p>'+esc(row[6])+'</p>':"")+'</div>':"";
+}
+function activityStop(row,day,omitCost=false,notes=false){
+ const p=activityPlace(row,day),category=eventCategory(row,p);
+ let title=row[2];
+ if(isStay(row)){
+  if(/체크인/.test(title))title=p?p.name+" 체크인":"숙소 체크인 (미정)";
+  else if(/체크아웃/.test(title)&&p)title=p.name+" 체크아웃";
+ }
+ if(/식당 미정/.test(row[6]||"")&&!/미정/.test(title))title+=" (미정)";
+ return timelineStop(title,timeText(row[1]),p,category,activityExtra(row,notes,omitCost),title);
+}
+function legMarkup(r,detail){
+ const m=modeInfo(r[4]),time=detail&&detail[4]&&modeInfo(r[4]).key!=="walk"&&/\d{1,2}:\d{2}/.test(detail[1])?detail[1]:"";
+ const timeHtml=time&&!String(r[8]||"").includes(time)?'<span class="leg-scheduled">'+esc(time)+'</span>':"";
+ return '<div class="route-leg" style="--route-color:'+m.color+'"><div class="leg-line"></div><div class="leg-body"><div class="leg-head"><strong>'+esc(r[4])+'</strong><span>'+esc(r[5])+'</span></div>'+timeHtml+'<div class="leg-meta"><b>'+esc(fareText(r[6]))+'</b>'+tourLink(r[7],r[9]||"예매·안내")+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'')+'</div></div>';
+}
+function timelineFor(day,rows,details){
+ const nodes=routeNodes(rows),matching=alignDetails(nodes,details);let cursor=0,out="";
+ for(let i=0;i<nodes.length;i++){
+  const node=nodes[i],anchor=matching.get(i),row=anchor===undefined?null:details[anchor];
+  // Insert activities between the appropriate stops, never render a second itinerary table.
+  if(anchor!==undefined)while(cursor<anchor)out+=activityStop(details[cursor++],day);
+  if(node.incoming)out+=legMarkup(node.incoming,row);
+  const p=exactPlace(node.name),incoming=node.incoming;
+  const transportDetail=!!row&&!!incoming&&modeInfo(incoming[4]).key!=="walk"&&(!!row[4]||!!row[5])&&!/지브리 파크$/.test(row[2]);
+  const isHotel=row&&isStay(row);
+  const displayTitle=row&&!transportDetail&&!isHotel&&(!incoming||modeInfo(incoming[4]).key==="walk")&&row[2]&&!/도착|이동|복귀|출발/.test(row[2])?row[2]:node.name;
+  out+=timelineStop(displayTitle,nodeTime(node,row),p,p?.category||"교통",row&&!transportDetail&&!isHotel?activityExtra(row,false,false):"",node.name);
+  if(row){if(isHotel)out+=activityStop(row,day,transportDetail,false);cursor=anchor+1}
+ }
+ while(cursor<details.length)out+=activityStop(details[cursor++],day);
+ return out;
+}
 function renderJourney(){
  const rows=routesFor(),isAll=filterDay==="all";
  const heading=isAll?"교통 연결 노선":dayTitle(filterDay)+" 이동 경로";
- let content="";
- if(isAll){
-  content='<div class="network">'+overviewRows(rows)+'</div>';
- }else if(rows.length){
-  let last="";content='<div class="route-timeline">';
-  for(const r of rows){const m=modeInfo(r[4]);if(last!==r[2])content+=stop(r[2]);content+='<div class="route-leg" style="--route-color:'+m.color+'"><div class="leg-line"></div><div class="leg-body"><div class="leg-head"><strong>'+esc(r[4])+'</strong><span>'+esc(r[5])+'</span></div><div class="leg-meta"><b>'+esc(fareText(r[6]))+'</b>'+tourLink(r[7],r[9]||"예매·안내")+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'')+'</div></div>'+stop(r[3]);last=r[3]}
-  content+='</div><div class="route-total"><span>1인 교통비 예상 합계</span><b>'+esc(fareSum(rows))+'</b></div>';
- }else content='<p class="route-note">교통 노선 미정</p>';
+ let content=isAll?'<div class="network">'+overviewRows(rows)+'</div>':'<div class="route-timeline">'+timelineFor(filterDay,rows,detailsFor(filterDay))+'</div>';
+ if(!isAll&&rows.length)content+='<div class="route-total"><span>1인 교통비 예상 합계</span><b>'+esc(fareSum(rows))+'</b></div>';
+ if(!isAll&&!rows.length&&!detailsFor(filterDay).length)content='<p class="route-note">일정 미정</p>';
+ $("#journey").innerHTML='<div class="journey-heading"><h2>'+esc(heading)+'</h2></div>'+content;
  const active=TRANSIT.filter(m=>rows.some(r=>modeInfo(r[4]).key===m.key));
- $("#journey").innerHTML='<div class="journey-heading"><h2>'+esc(heading)+'</h2><a class="text-link" href="'+esc(sourceTab(JPLAN.routeGid))+'" target="_blank" rel="noopener">교통 시트</a></div>'+content;
- $("#map-legend").innerHTML=(scheduleFocus||(tab==="places"&&(filterCat!=="전체"||search))?[]:active.filter(m=>!isAll||m.key!=="walk")).map(m=>'<span><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span>').join("");
- $("#journey").querySelector?.(".route-timeline");bindJourney();
-}
-function detailItem(r){
- const p=exactPlace(r[3]),has=!!p,title=has?placeButton(r[3],r[2],"detail-main detail-place"):'<span class="detail-main">'+esc(r[2])+'</span>';
- const cost=r[4]?'<span class="detail-cost">'+esc(fareText(r[4]))+'</span>':"";
- return '<div class="detail-route-row"><span class="detail-time">'+esc(r[1]||"시간 미정")+'</span><div class="detail-route-content">'+title+(r[6]?'<p class="detail-description">'+esc(r[6])+'</p>':"")+(cost||r[5]?'<div class="detail-small">'+cost+tourLink(r[5],"예약·안내")+'</div>':"")+'</div></div>';
+ $("#map-legend").innerHTML=active.filter(m=>!isAll||m.key!=="walk").map(m=>'<span><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span>').join("");
 }
 function tripDaySummary(d){
  const rs=routesFor(d),ds=detailsFor(d);const cities=[...new Set(ds.filter(r=>r[2]).map(r=>r[2]))];
@@ -71,10 +162,8 @@ function tripDaySummary(d){
  return '<button class="trip-day-summary" data-open-day="'+esc(d)+'"><span class="summary-top"><b>'+esc(dayTitle(d))+'</b><span>'+esc(region(d))+' <span aria-hidden="true">›</span></span></span><strong>'+esc(headline||cities.slice(0,2).join(" · ")||"일정 미정")+'</strong>'+(rs.length?'<span class="summary-fare">'+esc(fareSum(rs))+' / 1인 교통비</span>':"")+'</button>';
 }
 function renderDetailedSchedule(){
- const d=filterDay,allDays=d==="all";
- const detailHeader='<div class="detail-sheet-heading"><a class="text-link" href="'+esc(sourceTab(JPLAN.detailGid))+'" target="_blank" rel="noopener">세부일정 시트</a></div>';
- const body=allDays?dates.map(tripDaySummary).join(""):detailsFor(d).map(detailItem).join("");
- $("#schedule").innerHTML=detailHeader+(body||'<p class="route-note">세부일정 미정</p>');
+ $("#schedule").hidden=filterDay!=="all";
+ $("#schedule").innerHTML=filterDay==="all"?dates.map(tripDaySummary).join(""):"";
  bindJourney();
 }
 function drawTransportRoutes(w,h,left,top){

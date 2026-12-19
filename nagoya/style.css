@@ -413,3 +413,92 @@ button.detail-place{text-decoration:underline;text-underline-offset:3px;text-dec
 .agenda-panel{min-width:0}
 @media(max-width:900px){.itinerary-grid{display:block}.journey-panel{border-bottom:1px solid var(--line);padding-top:17px;padding-bottom:17px}.map-panel #map{height:clamp(275px,38vh,385px)}}
 @media(max-width:540px){.map-panel #map{height:clamp(270px,36vh,340px)}#detail.selected-detail{bottom:20px;left:8px;width:calc(100% - 16px);padding:10px 30px 10px 9px}#detail .category-icon{width:34px;height:34px}#detail .detail-cta a,#detail .detail-cta button{font-size:11px;padding:6px 7px}#detail .detail-cta{margin-top:5px}#view-tabs{margin-top:11px}}
+
+/* User's two-screen mobile layout. One map, one date strip, one itinerary. */
+main,.header-inner{max-width:850px}
+main{padding:18px 18px 85px}
+.header-inner{padding:12px 18px}
+.brand{font-size:19px;letter-spacing:.045em;font-weight:900}
+.trip-head{margin:0 0 17px;border-radius:14px;aspect-ratio:3/1;min-height:0}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;aspect-ratio:3/1}
+.trip-head .hero-copy{position:absolute;left:4.2%;top:44%;transform:translateY(-50%);padding:0;max-width:49%;width:auto}
+.trip-head .eyebrow{font-size:clamp(9px,1.8vw,13px);letter-spacing:.045em;padding:5px 8px;line-height:1.2}
+.trip-head h1{font-size:clamp(22px,5.3vw,45px);margin:6px 0 4px;line-height:1.08;letter-spacing:-.06em;white-space:nowrap}
+.trip-head p{font-size:clamp(10px,2.2vw,17px);line-height:1.2}
+.workspace{display:block;margin:0}
+.map-panel .panel-head{padding:6px 4px 8px;min-height:48px}
+.map-panel .panel-head h2{font-size:20px;font-weight:850;letter-spacing:-.06em}
+.map-edit{display:grid;place-items:center;width:43px;height:43px;color:#181a1f;background:#fff;border-radius:8px}
+.map-edit svg{width:27px;height:27px}
+.map-edit:hover{background:#f4f6f9}
+.map-panel #map{height:auto;aspect-ratio:1.58/1;min-height:230px;max-height:480px;border-radius:9px}
+.map-controls{right:9px;top:9px;gap:5px}
+.map-controls button{width:36px;height:36px;border-radius:10px;font-size:22px}
+#map-legend{padding:7px 4px 6px;font-size:11px;gap:6px 10px}
+#map-legend i{width:12px;height:3px}
+#days{margin:11px 0 9px;gap:7px;padding:0 0 5px;scroll-snap-type:x proximity;scroll-padding-left:2px}
+#days .day{flex:1 0 84px;min-width:84px;max-width:120px;min-height:73px;padding:10px 9px;gap:5px;border-radius:10px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center}
+#days .day b{font-size:16px;font-weight:850;line-height:1.12;white-space:normal;word-break:keep-all}
+#days .day span{font-size:12px;line-height:1.3;word-break:keep-all}
+.journey-panel{border:0;padding:13px 8px 10px}
+.journey-heading{margin:0 0 13px}
+.journey-heading h2{font-size:21px;font-weight:850;letter-spacing:-.055em}
+.network-mode{grid-template-columns:minmax(88px,24%) minmax(0,1fr);gap:8px;padding:11px 0}
+.network-mode-name{font-size:13px;line-height:1.4}
+.network-node{font-size:13px;line-height:1.4;letter-spacing:-.025em}
+.network-link{grid-template-columns:minmax(0,1fr) 19px minmax(0,1fr);gap:5px}
+.network-connector{font-size:19px}
+#schedule{padding:0 8px 4px}
+.trip-day-summary{padding:14px 3px;gap:5px}
+.summary-top b{font-size:18px}
+.summary-top>span{font-size:12px}
+.trip-day-summary>strong{font-size:14px;line-height:1.48;letter-spacing:-.03em}
+.summary-fare{font-size:12px}
+.route-timeline{padding:0 2px}
+.route-stop{gap:8px;min-height:40px;padding:4px 0}
+.route-stop-main{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.route-time{font-size:15px;color:var(--ink);font-weight:800;letter-spacing:-.04em;line-height:1.35}
+.route-stop-label{font-size:17px;line-height:1.32;font-weight:850;letter-spacing:-.045em}
+.route-stop-icon{width:31px;height:31px;flex-basis:31px}
+.route-stop-icon .picto{width:27px;height:27px}
+.route-stop-icon[data-category="음식점"]{color:#EDB900}
+.route-stop-icon[data-category="카페"]{color:#EDB900}
+.route-leg{grid-template-columns:31px minmax(0,1fr);gap:8px}
+.leg-body{padding:8px 0 14px 8px}
+.leg-head{font-size:13px;gap:6px 9px}
+.leg-meta b{font-size:15px}
+.leg-body p,.visit-extra p{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.leg-scheduled{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.route-visit+.route-visit{margin-top:15px}
+.visit-extra{padding:0 0 9px 39px;font-size:13px}
+.route-total{margin-top:23px}
+#back-top{position:fixed;z-index:19;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--blue);box-shadow:0 2px 7px #18212e18;cursor:pointer}
+#back-top svg{width:26px;height:26px}
+#map{scroll-margin-top:62px}
+@media(max-width:540px){
+ main{padding:13px 12px 74px}
+ .header-inner{padding:12px 12px}
+ .brand{font-size:18px}
+ .trip-head{border-radius:11px;margin-bottom:12px}
+ .trip-head .hero-copy{left:4.2%;top:44%;padding:0}
+ .trip-head .eyebrow{font-size:9px;padding:4px 6px}
+ .trip-head h1{font-size:clamp(20px,5.8vw,29px);margin:5px 0 4px;white-space:nowrap}
+ .trip-head p{font-size:10px}
+ .map-panel #map{min-height:210px;max-height:330px}
+ .journey-panel{padding:10px 8px}
+ .journey-heading h2{font-size:20px}
+ .network-mode{grid-template-columns:minmax(75px,24%) minmax(0,1fr);gap:6px}
+ .network-mode-name,.network-node{font-size:12px}
+ .network-mode-name{gap:5px}
+ .network-mode-name i{width:11px}
+ .network-link{grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr);gap:4px}
+ .network-connector{font-size:17px}
+ #days .day{flex:0 0 70px;min-width:70px;padding:8px;min-height:72px}
+ #days .day b{font-size:15px}
+ #days .day span{font-size:11px}
+ .route-stop-label{font-size:16px}
+ .route-time{font-size:14px}
+ .route-stop-main{gap:4px 7px}
+ .leg-body{padding-left:4px}
+ .map-attribution{font-size:9px}
+}
