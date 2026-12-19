@@ -360,8 +360,7 @@ button.network-node:hover,button.route-stop-label:hover{color:var(--blue)}
 #transport-lines{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none}
 #transport-lines svg{display:block}
 .map-route-note{margin:8px 8px 12px;font-size:11px;color:var(--muted);line-height:1.5}
-.detail-sheet-heading{padding:8px 5px 12px;margin:0;border-bottom:1px solid var(--line)}
-.detail-sheet-heading h3{font-size:17px;letter-spacing:-.04em;margin:0}
+.detail-sheet-heading{justify-content:flex-end;padding:8px 5px 12px;margin:0;border-bottom:1px solid var(--line)}
 .trip-day-summary{background:#fff;border-bottom:1px solid var(--line);width:100%;padding:16px 6px;display:grid;gap:7px;text-align:left;border-radius:0;color:var(--ink)}
 .trip-day-summary:hover{background:#F6F9FF}
 .summary-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}

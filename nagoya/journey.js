@@ -72,7 +72,7 @@ function tripDaySummary(d){
 }
 function renderDetailedSchedule(){
  const d=filterDay,allDays=d==="all";
- const detailHeader='<div class="detail-sheet-heading"><h3>'+(allDays?"날짜별 일정":"시간별 상세 일정")+'</h3><a class="text-link" href="'+esc(sourceTab(JPLAN.detailGid))+'" target="_blank" rel="noopener">세부일정 시트</a></div>';
+ const detailHeader='<div class="detail-sheet-heading"><a class="text-link" href="'+esc(sourceTab(JPLAN.detailGid))+'" target="_blank" rel="noopener">세부일정 시트</a></div>';
  const body=allDays?dates.map(tripDaySummary).join(""):detailsFor(d).map(detailItem).join("");
  $("#schedule").innerHTML=detailHeader+(body||'<p class="route-note">세부일정 미정</p>');
  bindJourney();
