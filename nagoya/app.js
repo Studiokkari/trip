@@ -122,7 +122,7 @@ async function syncSheet(user=false){if(!config||!SHEET_ID||syncBusy)return;sync
 function setTripFields(){
  $("#trip-content").hidden=false;
  document.title=config.title;$("#trip-title").textContent=config.title;$("#trip-date").textContent=config.dateLabel||"";
- $("#trip-subtitle").textContent=config.subtitle||"";$("#brand-subtitle").textContent=config.brandSubtitle||"MY TRAVEL";
+ $("#trip-subtitle").textContent=config.subtitle||"";
  $("#schedule-label").textContent=config.scheduleLabel||dates[0]+" — "+dates.at(-1);
  $("#footer-title").textContent=config.title;
  $$(".sheet-link").forEach(a=>{a.href=config.sheetUrl;a.hidden=false});
