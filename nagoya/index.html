@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#F5F7FA"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="여행 일정 및 장소 지도"><title>나고야여행</title><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon.svg?v=2"><link rel="manifest" href="manifest.webmanifest?v=8"><link rel="stylesheet" href="style.css?v=12"><link rel="canonical" href="https://studiokkari.github.io/trip/nagoya/"><meta property="og:type" content="website"><meta property="og:site_name" content="TRIP NOTE"><meta property="og:title" content="나고야여행"><meta property="og:description" content="여행 일정과 장소 지도"><meta property="og:url" content="https://studiokkari.github.io/trip/nagoya/"><meta property="og:image" content="https://studiokkari.github.io/trip/trip-note-preview.png"><meta property="og:image:secure_url" content="https://studiokkari.github.io/trip/trip-note-preview.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="흰 배경의 파란 TRIP NOTE 로고"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="나고야여행"><meta name="twitter:description" content="여행 일정과 장소 지도"><meta name="twitter:image" content="https://studiokkari.github.io/trip/trip-note-preview.png"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#F5F7FA"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="여행 일정 및 장소 지도"><title>나고야여행</title><link rel="icon" href="icon.svg?v=2"><link rel="apple-touch-icon" href="icon.svg?v=2"><link rel="manifest" href="manifest.webmanifest?v=8"><link rel="stylesheet" href="style.css?v=13"><link rel="canonical" href="https://studiokkari.github.io/trip/nagoya/"><meta property="og:type" content="website"><meta property="og:site_name" content="TRIP NOTE"><meta property="og:title" content="나고야여행"><meta property="og:description" content="여행 일정과 장소 지도"><meta property="og:url" content="https://studiokkari.github.io/trip/nagoya/"><meta property="og:image" content="https://studiokkari.github.io/trip/trip-note-preview.png"><meta property="og:image:secure_url" content="https://studiokkari.github.io/trip/trip-note-preview.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="흰 배경의 파란 TRIP NOTE 로고"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="나고야여행"><meta name="twitter:description" content="여행 일정과 장소 지도"><meta name="twitter:image" content="https://studiokkari.github.io/trip/trip-note-preview.png"></head>
 <body>
-<header><div class="header-inner"><a class="brand" href="#">TRIP NOTE</a><div class="header-actions"><a class="quiet sheet-link source-edit" href="#" hidden target="_blank" rel="noopener">원본 수정</a></div></div></header>
+<header><div class="header-inner"><a class="brand" href="#">TRIP NOTE</a></div></header>
 <main>
 <div id="trip-content" hidden>
-<section class="trip-head"><div><div class="eyebrow"><span class="red-dot"></span> <span id="trip-date"></span></div><h1 id="trip-title">여행 노트</h1><p id="trip-subtitle"></p></div><div class="trip-count"><div><strong id="place-count">0</strong><span>저장 장소</span></div><div><strong id="visited-count">0</strong><span>방문 완료</span></div></div></section>
+<section class="trip-head"><div><div class="eyebrow"><span class="red-dot"></span> <span id="trip-date"></span></div><h1 id="trip-title">여행 노트</h1><p id="trip-subtitle"></p></div></section>
 <nav id="days" class="days" aria-label="여행 날짜"></nav>
 <div class="workspace"><section class="map-panel">
   <div class="panel-head"><div><h2>여행 지도</h2><span id="map-caption">저장한 장소를 모두 표시합니다.</span></div><button id="fit" class="soft-button">전체 보기</button></div>
@@ -14,16 +14,15 @@
   </section><section class="list-panel">
   <div class="tabs" role="tablist"><button class="tab active" data-tab="places" role="tab" aria-selected="true">장소 <span id="tab-count">0</span></button><button class="tab" data-tab="itinerary" role="tab" aria-selected="false">여행 일정</button><button class="tab" data-tab="meals" role="tab" aria-selected="false">식당</button></div>
   <div id="places-panel">
-    <div class="list-tools"><div class="search-field"><span aria-hidden="true">⌕</span><input id="search" aria-label="장소 검색" placeholder="장소 또는 지역 검색"></div><button id="add" class="primary">＋ 원본에 장소 추가</button></div>
-    <div class="place-source-row"><span id="places-sync-status" role="status">장소 목록 연결 중…</span><a id="places-source" class="text-link" href="#" target="_blank" rel="noopener">장소목록 수정</a></div><div class="filter-row" id="filters"></div><div id="scope" class="scope"></div><div id="places" class="places"></div>
+    <div class="list-tools"><div class="search-field"><span aria-hidden="true">⌕</span><input id="search" aria-label="장소 검색" placeholder="장소 또는 지역 검색"></div></div>
+    <p id="places-sync-status" class="sync-warning" role="status" hidden></p><div class="filter-row" id="filters"></div><div id="scope" class="scope"></div><div id="places" class="places"></div>
   </div>
   <div id="itinerary-panel" hidden><div class="schedule-meta"><div><strong id="schedule-label">여행 일정</strong><p id="sync-status" role="status">원본 일정표 연결 중…</p></div><a class="text-link sheet-link" href="#" hidden target="_blank" rel="noopener">시트 수정</a></div><div id="schedule"></div></div>
   <div id="meals-panel" hidden><div id="meal-list"></div></div>
-  <div class="local-notice">장소와 일정은 원본 시트에서 관리합니다. 개인 메모·방문 체크만 현재 기기에 저장됩니다.</div>
 </section></div>
 <footer><span id="footer-title">여행 노트</span> <span>·</span> 지도와 길찾기는 인터넷 연결이 필요합니다.</footer>
 </div></main>
 <dialog id="place-dialog"><form id="place-form"><div class="dialog-head"><h2>개인 메모</h2><button type="button" data-close aria-label="닫기">×</button></div><input type="hidden" id="edit-id"><strong id="note-name"></strong><label>메모<textarea id="note" rows="5" placeholder="나만 볼 메모를 입력하세요"></textarea></label><p>메모는 이 기기에만 저장됩니다. 원본 시트에는 반영되지 않습니다.</p><div class="dialog-actions"><button type="button" class="soft-button" data-close>취소</button><button type="submit" class="primary">저장</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=13" defer></script>
 </body></html>
