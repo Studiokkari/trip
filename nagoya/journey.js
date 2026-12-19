@@ -140,8 +140,18 @@ function timelineFor(day,rows,details){
   const transportDetail=!!row&&!!incoming&&modeInfo(incoming[4]).key!=="walk"&&(!!row[4]||!!row[5])&&!/지브리 파크$/.test(row[2]);
   const isHotel=row&&isStay(row);
   const displayTitle=row&&!transportDetail&&!isHotel&&(!incoming||modeInfo(incoming[4]).key==="walk")&&row[2]&&!/도착|이동|복귀|출발/.test(row[2])?row[2]:node.name;
-  out+=timelineStop(displayTitle,nodeTime(node,row),p,p?.category||"교통",row&&!transportDetail&&!isHotel?activityExtra(row,false,false):"",node.name);
-  if(row){if(isHotel)out+=activityStop(row,day,transportDetail,false);cursor=anchor+1}
+  // A matched stay/check-out event is one stop, not a second row with the same time.
+  if(isHotel){
+   const hotel=activityPlace(row,day);
+   let title=row[2];
+   if(/체크인/.test(title)){
+    title=node.name+" · "+(hotel?hotel.name+" 체크인":"숙소 체크인 (미정)");
+   }
+   out+=timelineStop(title,timeText(row[1]),p||hotel,"숙소",activityExtra(row,false,transportDetail),title);
+  }else{
+   out+=timelineStop(displayTitle,nodeTime(node,row),p,p?.category||"교통",row&&!transportDetail?activityExtra(row,false,false):"",node.name);
+  }
+  if(row)cursor=anchor+1;
  }
  while(cursor<details.length)out+=activityStop(details[cursor++],day);
  return out;
