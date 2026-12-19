@@ -13,11 +13,11 @@ const iconPaths={
  "교통":'<rect x="5.5" y="3" width="13" height="16" rx="3"/><path d="M6 11h12M12 3v8M8.5 19l-2 3m9-3 2 3"/><path d="M9 15h.01M15 15h.01" stroke-width="3"/>',
  "음식점":'<path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v19M18 3c-2.5 1.5-4 4.5-4 8v2h4m0-10v19"/>',
  "카페":'<path d="M4 5h13v8a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V5Zm13 1h2a3 3 0 0 1 0 6h-2M3 21h17"/>',
- "숙소":'<path d="M3 20V6m18 14V11a3 3 0 0 0-3-3h-5v7M3 15h18M7 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
+ "숙소":'<path d="M3 10.5 12 3l9 7.5M5 9v12h14V9M9.5 21v-7h5v7"/>',
  "기타":'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
 };
 const icons=iconPaths;
-const canonicalCategory=c=>["맛집","식당"].includes(c)?"음식점":Object.hasOwn(iconPaths,c)?c:"기타";
+const canonicalCategory=c=>["맛집","식당"].includes(c)?"음식점":["숙박","호텔","숙박시설","숙소"].includes(c)?"숙소":Object.hasOwn(iconPaths,c)?c:"기타";
 function pictogram(category){return '<svg class="picto" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconPaths[canonicalCategory(category)]+'</svg>'}
 
 const cats=Object.keys(icons);
@@ -31,7 +31,8 @@ const store=()=>{try{localStorage.setItem(key,JSON.stringify(data));}catch(e){to
 function toast(message){const node=$("#toast");node.textContent=message;node.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.hidden=true,2900)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s??"").toLowerCase().replace(/\s+/g,"");
-const all=()=>(Array.isArray(data.sharedPlaces)?data.sharedPlaces:seed).filter(p=>p&&p.id&&p.name).map(p=>({...p,note:typeof data.notes[p.id]==="string"?data.notes[p.id]:"",category:canonicalCategory(p.category)}));
+const basePlaces=()=>(Array.isArray(data.sharedPlaces)?data.sharedPlaces:seed).filter(p=>p&&p.id&&p.name).map(p=>({...p,note:typeof data.notes[p.id]==="string"?data.notes[p.id]:"",category:canonicalCategory(p.category)}));
+const all=()=>mergeLodgings(basePlaces());
 const PLACE_SHEET="장소목록",PLACE_HEADERS=["장소명","분류","지역","위도","경도","지도 링크","검색어","별칭","일정","일본어명","ID"];
 function placeSheetURL(){const u=new URL(config.sheetUrl);if(config.placesGid!==undefined&&/^\d+$/.test(String(config.placesGid)))u.hash="gid="+config.placesGid;return u.href;}
 function sourceEdit(places=false){window.open(places?placeSheetURL():config.sheetUrl,"_blank","noopener");}
@@ -48,11 +49,58 @@ function parseSharedPlaces(table){
 const dayCol=d=>dates.indexOf(d)+1;
 function region(d){const row=data.rows.find(r=>["장소","지역"].includes(norm(r[0])));return String(row?.[dayCol(d)]||"미정")}
 function matches(p,value){const v=norm(value);return v&&[p.name,p.jp,...(p.aliases||[])].filter(Boolean).some(a=>v.includes(norm(a)))}
-function dateList(p){const scheduled=dates.filter(d=>daySlots(d).some(slot=>matches(p,slot.value)));return scheduled.length?scheduled:(p.date?[p.date]:[])}
-const dateLabel=p=>dateList(p).join(" · ")||"일정 미정";
+function dateList(p){if(p.category==="숙소"&&p.stayDays?.length)return p.stayDays;const scheduled=dates.filter(d=>daySlots(d).some(slot=>matches(p,slot.value)));if(scheduled.length)return scheduled;if(p.category==="숙소"&&p.date){const ds=String(p.date).split(/[,，·|\s]+/);return dates.filter(d=>ds.includes(d))}return p.date?[p.date]:[]}
+const dateLabel=p=>p.stayRange||dateList(p).join(" · ")||"일정 미정";
 const mealTypes=[{name:"아침",aliases:["아침","조식"]},{name:"점심",aliases:["점심","중식"]},{name:"저녁",aliases:["저녁","석식"]}];
 function mealPicto(){return pictogram("음식점")}
+const lodgingHeadings=new Set(["숙소","숙박","호텔","숙박시설"]);
+const sectionHeadings=new Set(["식당","식사","음식점","숙소","숙박","호텔","숙박시설","비행기","항공","항공편","항공권","교통편","참고자료","예산합계","합계"]);
 function mealStart(){return data.rows.findIndex((row,i)=>i>=2&&["식당","식사","음식점"].includes(norm(row[0])))}
+function sectionEnd(start){const next=data.rows.findIndex((row,i)=>i>start&&sectionHeadings.has(norm(row[0])));return next<0?data.rows.length:next}
+const moneyLike=v=>/^(?:예산|가격|비용|금액|숙박비|결제|합계|총액)\s*[:：]?|^(?:[¥￥₩$]\s*)?[\d,.]+\s*(?:엔|원|円|JPY|KRW)?$/i.test(String(v??"").trim());
+function lodgingPlan(){
+ const regions=new Set(dates.flatMap(d=>region(d).split(/[-–—/·~→]/).map(x=>norm(x)).filter(x=>x&&x!=="미정")));
+ const records=[];
+ data.rows.forEach((row,i)=>{
+  if(i<2||!lodgingHeadings.has(norm(row[0])))return;
+  const end=sectionEnd(i),cells=[];
+  for(let j=i;j<end;j++){
+   const label=norm(data.rows[j]?.[0]);
+   if(j!==i&&["예산","가격","비용","금액","숙박비","결제","합계"].includes(label))continue;
+   for(let k=1;k<=dates.length;k++){
+    const name=String(data.rows[j]?.[k]??"").trim();
+    if(!name||moneyLike(name)||["미정","없음","-","예약전","예약미정","예약 예정"].includes(norm(name)))continue;
+    const adjacent=j+1<end?String(data.rows[j+1]?.[k]??"").trim():"";
+    cells.push({name,col:k,day:dates[k-1],budget:adjacent&&moneyLike(adjacent)?adjacent:""});
+   }
+  }
+  if(!cells.length)return;
+  const summary=cells.every(c=>c.col===1)&&cells.some(c=>/\d+\s*박/.test(c.name));
+  if(summary){
+   for(const c of cells){const m=c.name.match(/(\d+)\s*박/),location=c.name.replace(/\s*\d+\s*박(?:\s*\d+\s*일)?\s*$/,"").trim();records.push({name:c.name,location,nights:m?Number(m[1]):0,summary:true,stayDays:[],lodgingBudget:c.budget,planOnly:regions.has(norm(location))})}
+  }else{
+   for(const c of cells){const existing=records.find(r=>!r.summary&&norm(r.name)===norm(c.name));if(existing){if(!existing.stayDays.includes(c.day))existing.stayDays.push(c.day);if(c.budget&&!existing.lodgingBudget)existing.lodgingBudget=c.budget}
+    else records.push({name:c.name,location:regions.has(norm(c.name))?c.name:region(c.day),summary:false,stayDays:[c.day],lodgingBudget:c.budget,planOnly:regions.has(norm(c.name))})}
+  }
+ });
+ const summaries=records.filter(r=>r.summary);
+ // If the consecutive night counts cover the trip exactly, derive check-in/check-out dates.
+ if(summaries.length&&summaries.every(r=>r.nights>0)&&summaries.reduce((a,r)=>a+r.nights,0)===dates.length-1){let i=0;for(const r of summaries){r.stayDays=dates.slice(i,i+r.nights+1);r.stayRange=dates[i]+" – "+dates[i+r.nights];i+=r.nights}}
+ return records;
+}
+function mergeLodgings(base){
+ const result=base.slice(),used=new Set();
+ for(const r of lodgingPlan()){
+  let hits=result.filter(p=>p.category==="숙소"&&!p.lodgingVirtual&&!used.has(p.id)&&matches(p,r.name));
+  if(!hits.length&&r.planOnly&&r.location)hits=result.filter(p=>p.category==="숙소"&&!p.lodgingVirtual&&!used.has(p.id)&&norm(p.area||"").includes(norm(r.location)));
+  const match=hits.length===1?hits[0]:null;
+  if(match){used.add(match.id);Object.assign(match,{stayDays:r.stayDays,stayRange:r.stayRange,stayLabel:r.name,lodgingBudget:r.lodgingBudget});continue}
+  const id=stablePlaceId("숙소:"+r.name,r.location||"");
+  if(result.some(p=>p.id===id))continue;
+  result.push({id,name:r.name,category:"숙소",area:r.location||"",lat:null,lng:null,stayDays:r.stayDays,stayRange:r.stayRange,lodgingVirtual:true,lodgingPlanOnly:r.planOnly,lodgingBudget:r.lodgingBudget,note:typeof data.notes[id]==="string"?data.notes[id]:""});
+ }
+ return result;
+}
 // The row directly under each named time slot is its budget, not a separate event.
 function isBudgetRow(row){return !!row&&["","예산","가격","비용","금액"].includes(norm(row[0]))}
 function sheetText(row,day){return String(row?.[dayCol(day)]??"").trim()}
@@ -60,10 +108,10 @@ function slotAt(index,day,type,limit=data.rows.length){
  const next=index+1;
  return {type,index,value:index<0?"":sheetText(data.rows[index],day),budget:index>=0&&next<limit&&isBudgetRow(data.rows[next])?sheetText(data.rows[next],day):""};
 }
-function activitySlots(day){const end=mealStart(),limit=end<0?data.rows.length:end;return data.rows.slice(2,limit).flatMap((row,i)=>isBudgetRow(row)?[]:[slotAt(i+2,day,String(row[0]).trim(),limit)])}
-function mealSlots(day){const start=mealStart();return mealTypes.map(type=>{const index=start<0?-1:data.rows.findIndex((r,i)=>i>start&&type.aliases.includes(norm(r[0])));return slotAt(index,day,type.name)})}
+function activitySlots(day){const end=data.rows.findIndex((r,i)=>i>=2&&sectionHeadings.has(norm(r[0]))),limit=end<0?data.rows.length:end;return data.rows.slice(2,limit).flatMap((row,i)=>isBudgetRow(row)?[]:[slotAt(i+2,day,String(row[0]).trim(),limit)])}
+function mealSlots(day){const start=mealStart(),limit=start<0?data.rows.length:sectionEnd(start);return mealTypes.map(type=>{const index=start<0?-1:data.rows.findIndex((r,i)=>i>start&&i<limit&&type.aliases.includes(norm(r[0])));return slotAt(index,day,type.name,limit)})}
 function daySlots(day){return [...activitySlots(day),...mealSlots(day)]}
-function placeBudgets(p){const days=filterDay==="all"?dates:[filterDay];return [...new Set(days.flatMap(day=>daySlots(day).filter(slot=>slot.budget&&matches(p,slot.value)).map(slot=>slot.budget)))]}
+function placeBudgets(p){const days=filterDay==="all"?dates:[filterDay];return [...new Set([...(p.lodgingBudget?[p.lodgingBudget]:[]),...days.flatMap(day=>daySlots(day).filter(slot=>slot.budget&&matches(p,slot.value)).map(slot=>slot.budget))])]}
 function budgetLine(value){return value?'<p class="budget">'+esc(value)+'</p>':""}
 function restaurantMatches(value){return value?all().filter(p=>["음식점","카페"].includes(p.category)&&matches(p,value)):[]}
 function mealKinds(p){if(!["음식점","카페"].includes(p.category))return [];const days=filterDay==="all"?dates:[filterDay];return [...new Set(days.flatMap(d=>mealSlots(d).filter(slot=>slot.value&&matches(p,slot.value)).map(slot=>slot.type)))]}
@@ -78,17 +126,24 @@ const coordsOK=p=>p.lat!=null&&p.lng!=null&&Number.isFinite(Number(p.lat))&&Numb
 const safeURL=s=>{try{const u=new URL(s);return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch(e){return ""}};
 function mapsLink(p){return safeURL(p.link)||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.query||p.name+" "+(p.area||""));}
 function dirLink(p){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(p.query|| (coordsOK(p)?[p.lat,p.lng].join(","):p.name+" "+(p.area||"")));}
-function visible(){if(tab==="meals")return all().filter(p=>mealKinds(p).length);return all().filter(p=>(filterDay==="all"||dateList(p).includes(filterDay))&&(filterCat==="전체"||filterCat===p.category)&&(!search||norm([p.name,p.area,p.jp,p.note].join(" ")).includes(norm(search))))}
+function lodgingVisible(){return all().filter(p=>p.category==="숙소"&&(filterDay==="all"||dateList(p).includes(filterDay)))}
+function visible(){if(tab==="meals")return all().filter(p=>mealKinds(p).length);if(tab==="lodgings")return lodgingVisible();return all().filter(p=>(filterDay==="all"||dateList(p).includes(filterDay))&&(filterCat==="전체"||filterCat===p.category)&&(!search||norm([p.name,p.area,p.jp,p.note].join(" ")).includes(norm(search))))}
 function renderDays(){
  $("#days").innerHTML=[["all","전체","여행 일정"],...dates.map((d,i)=>[d,d+" ("+weekdays[i]+")",region(d)])].map(([d,title,sub])=>'<button class="day '+(filterDay===d?'active':'')+'" data-day="'+esc(d)+'"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></button>').join("");
- $$("#days button").forEach(b=>b.onclick=()=>{filterDay=b.dataset.day;selection=null;if(tab!=="meals")switchTab(filterDay==="all"?"places":"itinerary");render();fitMap();syncSheet(false);});
+ $$("#days button").forEach(b=>b.onclick=()=>{filterDay=b.dataset.day;selection=null;if(!["meals","lodgings"].includes(tab))switchTab(filterDay==="all"?"places":"itinerary");render();fitMap();syncSheet(false);});
 }
-function renderFilters(){$("#filters").innerHTML=["전체","관광","쇼핑","교통","음식점",...cats.filter(c=>!["관광","쇼핑","교통","음식점"].includes(c)&&all().some(p=>p.category===c))].map(c=>'<button class="filter '+(filterCat===c?"active":"")+'" data-cat="'+esc(c)+'">'+(c==="전체"?'':pictogram(c))+esc(c==="음식점"?"식당":c)+'</button>').join("");$$("#filters button").forEach(b=>b.onclick=()=>{filterCat=b.dataset.cat;selection=null;render();fitMap()})}
+function renderFilters(){$("#filters").innerHTML=["전체","관광","쇼핑","교통","음식점","숙소",...cats.filter(c=>!["관광","쇼핑","교통","음식점","숙소"].includes(c)&&all().some(p=>p.category===c))].map(c=>'<button class="filter '+(filterCat===c?"active":"")+'" data-cat="'+esc(c)+'">'+(c==="전체"?'':pictogram(c))+esc(c==="음식점"?"식당":c)+'</button>').join("");$$("#filters button").forEach(b=>b.onclick=()=>{filterCat=b.dataset.cat;selection=null;render();fitMap()})}
 function renderPlaces(){
  let items=visible();$("#scope").textContent=(filterDay==="all"?"전체 저장 장소":filterDay+" 일정 장소")+" · "+items.length+"곳";
  $("#places").innerHTML=items.length?items.map(p=>'<article class="place-card '+(selection===p.id?"selected":"")+'" tabindex="0" role="button" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 지도에서 보기"><span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div class="place-info"><h3>'+esc(p.name)+'</h3>'+budgetLine(placeBudgets(p).join(" · "))+'</div></article>').join(""):'<div class="empty-state">해당하는 장소가 없어요.<br>전체 날짜를 보거나 원본 시트에서 장소를 추가해 보세요.</div>';
  $$("#places .place-card").forEach(el=>{const id=el.dataset.id;el.onclick=()=>selectPlace(id,true);el.onkeydown=e=>{if(e.target===el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectPlace(id,true)}}});
  $("#tab-count").textContent=all().length;
+}
+function renderLodgings(){
+ const items=lodgingVisible();
+ $("#lodging-list").innerHTML=items.length?items.map(p=>'<article class="place-card lodging-card '+(selection===p.id?"selected":"")+'" tabindex="0" role="button" data-lodging-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 숙소 보기"><span class="category-icon" data-category="숙소">'+pictogram("숙소")+'</span><div class="place-info"><h3>'+esc(p.name)+'</h3>'+(p.stayRange||dateList(p).length?'<p class="lodging-date">'+esc(dateLabel(p))+'</p>':'')+budgetLine(placeBudgets(p).join(" · "))+'</div></article>').join(""):'<div class="empty-state">등록된 숙소가 없어요.</div>';
+ $("[data-lodging-id]").forEach(el=>{el.onclick=()=>selectPlace(el.dataset.lodgingId,true);el.onkeydown=e=>{if(e.target===el&&["Enter"," "].includes(e.key)){e.preventDefault();selectPlace(el.dataset.lodgingId,true)}}});
+ $("#lodging-location-status").hidden=!items.some(p=>!coordsOK(p));
 }
 function renderSchedule(){
  const ds=filterDay==="all"?dates:[filterDay];
@@ -99,12 +154,12 @@ function renderSchedule(){
 }
 function renderDetail(){
  const p=all().find(p=>p.id===selection); if(!p){$("#detail").innerHTML="";$("#detail").hidden=true;return}$("#detail").hidden=false;
- $("#detail").innerHTML='<span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div><strong>'+esc(p.name)+'</strong><p>'+esc([p.jp,p.area,dateLabel(p)].filter(Boolean).join(" · "))+'</p>'+budgetLine(placeBudgets(p).join(" · "))+(p.note?'<p>'+esc(p.note)+'</p>':'')+(!coordsOK(p)?'<p>좌표 미등록 · Google Maps에서 위치 확인</p>':'')+'<div class="detail-cta"><a href="'+esc(mapsLink(p))+'" target="_blank" rel="noopener">Google Maps</a><a class="route" href="'+esc(dirLink(p))+'" target="_blank" rel="noopener">길찾기</a><button id="detail-note">개인 메모</button></div></div>';
+ $("#detail").innerHTML='<span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div><strong>'+esc(p.name)+'</strong><p>'+esc([p.jp,p.area,dateLabel(p)].filter(Boolean).join(" · "))+'</p>'+budgetLine(placeBudgets(p).join(" · "))+(p.note?'<p>'+esc(p.note)+'</p>':'')+(!coordsOK(p)?'<p>'+esc(p.lodgingPlanOnly?"숙소명·위치 미등록":"좌표 미등록 · Google Maps에서 위치 확인")+'</p>':'')+'<div class="detail-cta">'+(p.lodgingPlanOnly?'':'<a href="'+esc(mapsLink(p))+'" target="_blank" rel="noopener">Google Maps</a><a class="route" href="'+esc(dirLink(p))+'" target="_blank" rel="noopener">길찾기</a>')+'<button id="detail-note">개인 메모</button></div></div>';
  $("#detail-note").onclick=()=>editNote(p.id);
 }
-function switchTab(name){tab=name;$$(".tab").forEach(el=>{el.classList.toggle("active",el.dataset.tab===name);el.setAttribute("aria-selected",el.dataset.tab===name)});$("#places-panel").hidden=name!=="places";$("#itinerary-panel").hidden=name!=="itinerary";$("#meals-panel").hidden=name!=="meals"}
-function render(){renderDays();renderFilters();renderPlaces();renderSchedule();renderMeals();renderDetail();drawMap();$("#map-caption").textContent=tab==="meals"?(filterDay==="all"?"날짜별 식당 위치":filterDay+" 식당 위치"):filterDay==="all"?"저장한 장소를 지도에 표시합니다.":filterDay+" · "+region(filterDay)+" 일정 장소";}
-function selectPlace(id,focusMap,fromMap=false){const p=all().find(e=>e.id===id);if(!p)return;selection=id;if(fromMap){if(tab!=="meals")switchTab("places");if(!visible().some(e=>e.id===id)){filterDay="all";filterCat="전체";search="";$("#search").value=""}}else if(!visible().some(e=>e.id===id)){filterCat="전체";search="";$("#search").value="";if(!dateList(p).includes(filterDay))filterDay="all"}if(focusMap&&coordsOK(p)){center={lat:Number(p.lat),lng:Number(p.lng)};zoom=16}render();if(fromMap){const card=tab==="meals"?$$("[data-meal-place]").find(el=>el.dataset.mealPlace===id):$$("#places .place-card").find(el=>el.dataset.id===id);if(card&&window.innerWidth>900)card.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(focusMap&&window.innerWidth<=900){$("#map").scrollIntoView({block:"start",behavior:"smooth"})}}
+function switchTab(name){tab=name;$$(".tab").forEach(el=>{el.classList.toggle("active",el.dataset.tab===name);el.setAttribute("aria-selected",el.dataset.tab===name)});$("#places-panel").hidden=name!=="places";$("#itinerary-panel").hidden=name!=="itinerary";$("#meals-panel").hidden=name!=="meals";$("#lodgings-panel").hidden=name!=="lodgings"}
+function render(){renderDays();renderFilters();renderPlaces();renderSchedule();renderMeals();renderLodgings();renderDetail();drawMap();$("#map-caption").textContent=tab==="lodgings"?(lodgingVisible().some(coordsOK)?"숙소 위치":"숙소 위치 등록 후 지도에 표시됩니다."):tab==="meals"?(filterDay==="all"?"날짜별 식당 위치":filterDay+" 식당 위치"):filterDay==="all"?"저장한 장소를 지도에 표시합니다.":filterDay+" · "+region(filterDay)+" 일정 장소";}
+function selectPlace(id,focusMap,fromMap=false){const p=all().find(e=>e.id===id);if(!p)return;selection=id;if(fromMap){if(!["meals","lodgings"].includes(tab))switchTab("places");if(!visible().some(e=>e.id===id)){filterDay="all";filterCat="전체";search="";$("#search").value=""}}else if(!visible().some(e=>e.id===id)){filterCat="전체";search="";$("#search").value="";if(!dateList(p).includes(filterDay))filterDay="all"}if(focusMap&&coordsOK(p)){center={lat:Number(p.lat),lng:Number(p.lng)};zoom=16}render();if(fromMap){const card=tab==="meals"?$("[data-meal-place]").find(el=>el.dataset.mealPlace===id):tab==="lodgings"?$("[data-lodging-id]").find(el=>el.dataset.lodgingId===id):$("#places .place-card").find(el=>el.dataset.id===id);if(card&&window.innerWidth>900)card.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(focusMap&&window.innerWidth<=900){$("#map").scrollIntoView({block:"start",behavior:"smooth"})}}
 $$(".tab").forEach(b=>b.onclick=()=>{selection=null;switchTab(b.dataset.tab);render();fitMap()});
 $("#search").oninput=e=>{search=e.target.value;selection=null;renderPlaces();renderDetail();drawMap()};
 const map=$("#map"),tiles=$("#tiles"),markerLayer=$("#markers");
