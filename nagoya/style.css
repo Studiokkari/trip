@@ -13,12 +13,12 @@
 .category-icon,.marker[data-category]{background:var(--category-bg,#52677F);color:var(--category-fg,#EEF2F6)}
 .marker[data-category]{border-radius:50%;border:2px solid #fff;min-width:38px;width:38px;height:38px}
 
-[data-category="관광"]{--category-bg:#4B981D;--category-fg:#FFFFFF}
-[data-category="쇼핑"]{--category-bg:#E23795;--category-fg:#FFF2FA}
-[data-category="교통"]{--category-bg:#287BF4;--category-fg:#EAF0FD}
-[data-category="음식점"]{--category-bg:#FFD400;--category-fg:#FFFFFF}
+[data-category="관광"]{--category-bg:#02FF00;--category-fg:#FFFFFF}
+[data-category="쇼핑"]{--category-bg:#FF00A8;--category-fg:#FFFFFF}
+[data-category="교통"]{--category-bg:#027CFF;--category-fg:#FFFFFF}
+[data-category="음식점"]{--category-bg:#FED800;--category-fg:#FFFFFF}
 [data-category="카페"]{--category-bg:#96603A;--category-fg:#FFF1E7}
-[data-category="숙소"]{--category-bg:#7854CC;--category-fg:#F1EAFF}
+[data-category="숙소"]{--category-bg:#7902FF;--category-fg:#FFFFFF}
 [data-category="기타"]{--category-bg:#52677F;--category-fg:#EEF2F6}
 
 .category-icon{border-radius:50%;}
@@ -28,8 +28,8 @@
 .meal-day{margin-bottom:10px}
 .meal-row{display:flex;align-items:center;gap:12px;border-top:1px solid #edf0f4;padding:12px 0;min-width:0}
 .meal-row:last-child{padding-bottom:0}
-.meal-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#FFD400;color:#FFFFFF}
-.marker[data-meal]{background:#FFD400;color:#FFFFFF}
+.meal-badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#FED800;color:#FFFFFF}
+.marker[data-meal]{background:#FED800;color:#FFFFFF}
 .meal-badge .picto{width:23px;height:23px}
 .meal-slot{min-width:0;flex:1}
 .meal-slot strong{display:block;font-size:13px;color:var(--muted);line-height:1.3;margin-bottom:3px}
@@ -162,7 +162,7 @@ main{padding-top:24px}
 .slot{font-weight:700;color:#4C607B}
 .slot-content button,.meal-place{color:var(--blue)}
 .meal-badge{border-radius:50%}
-.budget,.place-info .budget{color:#52647B;font-weight:650}
+.budget,.place-info .budget{color:#52647B;font-weight:400}
 footer{color:#64748A}
 dialog{border:1px solid #D9DFE4;border-radius:16px}
 @media(max-width:900px){
@@ -300,12 +300,12 @@ header{border:0;box-shadow:none}
 .detail-cta a.route,.primary{background:var(--blue);color:#FFFFFF}
 .marker.cluster{background:var(--blue);color:#FFFFFF}
 .marker.selected{box-shadow:0 0 0 4px rgba(40,123,244,.34),0 3px 12px rgba(0,0,0,.15)}
-[data-category="교통"]{--category-bg:var(--blue);--category-fg:#FFFFFF}
+
 #map-language-status{background:#FFFFFF;color:#59616B}
 #map{background:#FFFFFF}
 
 /* Lodging uses the same circular pictogram in its own tab, place filter and map. */
 #lodging-list{padding-top:12px}.lodging-card .lodging-date{font-size:13px;color:var(--muted);line-height:1.45;margin:4px 0 0}.lodging-card h3{margin-bottom:0}#lodging-location-status{padding:0 0 8px;color:var(--muted);line-height:1.5}.tabs .tab{min-width:0}@media(max-width:540px){.tabs{gap:3px;padding:7px 4px}.tab{font-size:14px;padding:10px 3px}.tab span{font-size:11px}}
 
-/* Vivid forsythia yellow with white cutlery; a tiny neutral halo keeps the white strokes readable. */
-.category-icon[data-category="음식점"] .picto,.marker[data-category="음식점"] .picto,.marker[data-meal] .picto,.meal-badge .picto{stroke-width:2;filter:drop-shadow(0 0 .65px rgba(24,33,46,.85)) drop-shadow(0 .45px .45px rgba(24,33,46,.45))}
+/* Vivid palette with white pictograms. A subtle neutral halo aids readability on yellow and green. */
+.category-icon[data-category="관광"] .picto,.marker[data-category="관광"] .picto,.category-icon[data-category="음식점"] .picto,.marker[data-category="음식점"] .picto,.marker[data-meal] .picto,.meal-badge .picto{stroke-width:2;filter:drop-shadow(0 0 .65px rgba(24,33,46,.85)) drop-shadow(0 .45px .45px rgba(24,33,46,.45))}
