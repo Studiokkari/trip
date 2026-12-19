@@ -13,7 +13,7 @@
 .category-icon,.marker[data-category]{background:var(--category-bg,#52677F);color:var(--category-fg,#EEF2F6)}
 .marker[data-category]{border-radius:50%;border:2px solid #fff;min-width:38px;width:38px;height:38px}
 
-[data-category="관광"]{--category-bg:#18865C;--category-fg:#E7F2EC}
+[data-category="관광"]{--category-bg:#92FF3F;--category-fg:#21430D}
 [data-category="쇼핑"]{--category-bg:#E23795;--category-fg:#FFF2FA}
 [data-category="교통"]{--category-bg:#287BF4;--category-fg:#EAF0FD}
 [data-category="음식점"]{--category-bg:#F7C928;--category-fg:#5B4300}
