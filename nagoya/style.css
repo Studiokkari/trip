@@ -211,39 +211,48 @@ dialog{border:1px solid #D9DFE4;border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){.day,.place-card{transition:none}}
 
-/* The panorama bleeds to every edge and continues across the rail/terrain foreground. */
+/* Original-ratio panorama. The image determines the frame; never crop or stretch it. */
 .trip-head{
- min-height:230px;height:clamp(230px,25vw,330px);padding:24px clamp(24px,4.3vw,64px);
- background:#1A60D3;align-items:center;position:relative;
+  position:relative;display:block;isolation:isolate;overflow:hidden;
+  width:100%;height:auto;min-height:0;padding:0;gap:0;
+  background:#1760d3;border-radius:20px;margin-bottom:18px;
 }
-.trip-head .hero-copy{z-index:2;position:relative;flex:0 0 auto;max-width:45%}
 .hero-art{
- position:absolute;inset:0;width:100%;height:100%;
- max-width:none;object-fit:cover;object-position:center 67%;z-index:0;
+  display:block;position:static;inset:auto;
+  width:100%;height:auto;max-width:100%;max-height:none;
+  aspect-ratio:3 / 1;object-fit:contain;object-position:center;
+  mask-image:none;pointer-events:none;user-select:none;
 }
-.trip-head h1{text-shadow:0 2px 3px #0d438e35}
+.trip-head .hero-copy{
+  position:absolute;z-index:2;left:clamp(20px,4.3vw,60px);
+  top:43%;transform:translateY(-50%);max-width:40%;
+}
+.trip-head h1{font-size:clamp(31px,4.65vw,64px);text-shadow:none;white-space:nowrap}
 .trip-head .eyebrow{border-radius:5px}
 @media(max-width:900px){
- .trip-head{height:clamp(194px,28vw,270px);min-height:194px;padding:24px 26px}
- .hero-art{width:100%;height:100%;max-width:none;object-position:center 70%}
+  .trip-head{margin-bottom:14px;border-radius:17px}
+  .trip-head .hero-copy{left:clamp(20px,4vw,34px)}
+  .trip-head h1{font-size:clamp(29px,5.1vw,46px)}
+  .trip-head p{font-size:14px}
 }
 @media(max-width:540px){
- .trip-head{height:clamp(186px,56vw,258px);min-height:186px;padding:16px 16px;align-items:flex-start}
- .trip-head .hero-copy{max-width:100%;flex:0 0 auto}
- .trip-head h1{font-size:clamp(30px,8vw,42px);margin-top:7px;margin-bottom:5px}
- .trip-head .eyebrow{font-size:10px}
- .trip-head p{font-size:12px}
- .hero-art{inset:auto 0 0 auto;width:115%;height:auto;max-width:none;object-fit:contain;object-position:bottom right;mask-image:linear-gradient(to bottom,transparent 0%,#000 14%)}
+  .trip-head{border-radius:15px;margin-bottom:12px}
+  .trip-head .hero-copy{
+    position:relative;top:auto;left:auto;transform:none;
+    max-width:none;padding:16px 18px 7px;
+  }
+  .trip-head h1{font-size:clamp(29px,7.6vw,39px);margin:7px 0 5px;white-space:normal}
+  .trip-head p{font-size:12px;margin:0}
+  .trip-head .eyebrow{font-size:10px}
 }
-#map{background:#2A3042}
+/* A daylight map with English names and contrasting transit markers. */
+#map{background:#F3F1E9}
 #vector-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;overflow:hidden}
 #vector-map canvas{position:absolute;top:0;left:0;outline:none}
 #markers{z-index:4}
-.map-attribution{font-size:10px;background:#182338e8;color:#E7EBF5;max-width:100%;line-height:1.4}
-.map-controls button{background:#F8FBFF;border-color:#A5B7D4;color:#1B2E4B}
-.marker.cluster{background:#172031;color:#fff;border-color:#AFC0DE}
-.marker.selected{box-shadow:0 0 0 4px #a1c5f5a0,0 3px 12px #0007}
-
-#map-language-status{position:absolute;top:12px;left:12px;right:auto;max-width:calc(100% - 76px);z-index:11;padding:7px 9px;background:#1b2e4bea;color:white;font-size:11px;line-height:1.35;border-radius:7px}
-
+.map-attribution{font-size:10px;background:#fffffff0;color:#53657B;max-width:100%;line-height:1.4}
+.map-controls button{background:#fff;border-color:#CDDCE8;color:#1B2E4B}
+.marker.cluster{background:#2879DA;color:#fff;border-color:#fff}
+.marker.selected{box-shadow:0 0 0 4px #6ba8f3a0,0 3px 12px #19355545}
+#map-language-status{position:absolute;top:12px;left:12px;right:auto;max-width:calc(100% - 76px);z-index:11;padding:7px 9px;background:#fffef9eb;color:#43536C;font-size:11px;line-height:1.35;border-radius:7px;box-shadow:0 1px 5px #20304b20}
 #vector-map .trip-vector-canvas{display:block;pointer-events:none;width:100%;height:100%;position:absolute;inset:0}

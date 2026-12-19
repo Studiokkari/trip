@@ -153,7 +153,7 @@ function initEnglishMap(){
  script.onload=()=>{
   if(aborted||!window.maplibregl?.Map){if(!aborted)useRasterMap();return}
   try{
-   vectorMap=new window.maplibregl.Map({container:pane,style:"map-dark-en.json?v=1",center:[center.lng,Math.max(-85,Math.min(85,center.lat))],zoom:zoom-1,minZoom:3,maxZoom:17,interactive:false,attributionControl:false,renderWorldCopies:true,fadeDuration:0,refreshExpiredTiles:true});
+   vectorMap=new window.maplibregl.Map({container:pane,style:"map-light-en.json?v=1",center:[center.lng,Math.max(-85,Math.min(85,center.lat))],zoom:zoom-1,minZoom:3,maxZoom:17,interactive:false,attributionControl:false,renderWorldCopies:true,fadeDuration:0,refreshExpiredTiles:true});
    vectorMap.on("load",()=>{
     if(aborted||!vectorMap)return;
     clearTimeout(vectorTimer);vectorReady=true;pane.style.opacity="1";tiles.hidden=true;
