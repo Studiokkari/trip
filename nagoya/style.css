@@ -502,3 +502,6 @@ main{padding:18px 18px 85px}
  .leg-body{padding-left:4px}
  .map-attribution{font-size:9px}
 }
+
+/* Keep the map precisely aligned to the full-width banner at every width. */
+.map-panel #map{width:100%;max-height:none}

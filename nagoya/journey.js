@@ -125,7 +125,8 @@ function activityStop(row,day,omitCost=false,notes=false){
 }
 function legMarkup(r,detail){
  const m=modeInfo(r[4]),time=detail&&detail[4]&&modeInfo(r[4]).key!=="walk"&&/\d{1,2}:\d{2}/.test(detail[1])?detail[1]:"";
- const timeHtml=time&&!String(r[8]||"").includes(time)?'<span class="leg-scheduled">'+esc(time)+'</span>':"";
+ const listedTimes=String(time).match(/\d{1,2}:\d{2}/g)||[];
+ const timeHtml=time&&!listedTimes.every(t=>String(r[8]||"").includes(t))?'<span class="leg-scheduled">'+esc(time)+'</span>':"";
  return '<div class="route-leg" style="--route-color:'+m.color+'"><div class="leg-line"></div><div class="leg-body"><div class="leg-head"><strong>'+esc(r[4])+'</strong><span>'+esc(r[5])+'</span></div>'+timeHtml+'<div class="leg-meta"><b>'+esc(fareText(r[6]))+'</b>'+tourLink(r[7],r[9]||"예매·안내")+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'')+'</div></div>';
 }
 function timelineFor(day,rows,details){
