@@ -44,3 +44,7 @@
 @media(max-width:540px){.tabs{gap:14px}#meal-list{padding:12px}.meal-row{gap:10px}.meal-badge{width:36px;height:36px}.meal-badge .picto{width:21px;height:21px}}
 
 .sync-warning{margin:0 16px 8px;font-size:12px;color:var(--muted)}
+
+/* Budget text replaces secondary region/date text on place cards. */
+.place-info h3:only-child{margin-bottom:0}
+.budget,.place-info .budget{font-size:13px;color:var(--muted);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}

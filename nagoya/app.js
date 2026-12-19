@@ -48,20 +48,30 @@ function parseSharedPlaces(table){
 const dayCol=d=>dates.indexOf(d)+1;
 function region(d){const row=data.rows.find(r=>["장소","지역"].includes(norm(r[0])));return String(row?.[dayCol(d)]||"미정")}
 function matches(p,value){const v=norm(value);return v&&[p.name,p.jp,...(p.aliases||[])].filter(Boolean).some(a=>v.includes(norm(a)))}
-function dateList(p){const scheduled=dates.filter(d=>data.rows.slice(2).some(row=>matches(p,row[dayCol(d)])));return scheduled.length?scheduled:(p.date?[p.date]:[])}
+function dateList(p){const scheduled=dates.filter(d=>daySlots(d).some(slot=>matches(p,slot.value)));return scheduled.length?scheduled:(p.date?[p.date]:[])}
 const dateLabel=p=>dateList(p).join(" · ")||"일정 미정";
 const mealTypes=[{name:"아침",aliases:["아침","조식"]},{name:"점심",aliases:["점심","중식"]},{name:"저녁",aliases:["저녁","석식"]}];
 function mealPicto(){return pictogram("음식점")}
 function mealStart(){return data.rows.findIndex((row,i)=>i>=2&&["식당","식사","음식점"].includes(norm(row[0])))}
-function activityRows(){const i=mealStart();return data.rows.slice(2,i<0?undefined:i)}
-function mealSlots(day){const start=mealStart();return mealTypes.map(type=>{let index=start<0?-1:data.rows.findIndex((r,i)=>i>start&&type.aliases.includes(norm(r[0])));return {type:type.name,index,value:index<0?"":String(data.rows[index][dayCol(day)]||"").trim()}})}
+// The row directly under each named time slot is its budget, not a separate event.
+function isBudgetRow(row){return !!row&&["","예산","가격","비용","금액"].includes(norm(row[0]))}
+function sheetText(row,day){return String(row?.[dayCol(day)]??"").trim()}
+function slotAt(index,day,type,limit=data.rows.length){
+ const next=index+1;
+ return {type,index,value:index<0?"":sheetText(data.rows[index],day),budget:index>=0&&next<limit&&isBudgetRow(data.rows[next])?sheetText(data.rows[next],day):""};
+}
+function activitySlots(day){const end=mealStart(),limit=end<0?data.rows.length:end;return data.rows.slice(2,limit).flatMap((row,i)=>isBudgetRow(row)?[]:[slotAt(i+2,day,String(row[0]).trim(),limit)])}
+function mealSlots(day){const start=mealStart();return mealTypes.map(type=>{const index=start<0?-1:data.rows.findIndex((r,i)=>i>start&&type.aliases.includes(norm(r[0])));return slotAt(index,day,type.name)})}
+function daySlots(day){return [...activitySlots(day),...mealSlots(day)]}
+function placeBudgets(p){const days=filterDay==="all"?dates:[filterDay];return [...new Set(days.flatMap(day=>daySlots(day).filter(slot=>slot.budget&&matches(p,slot.value)).map(slot=>slot.budget)))]}
+function budgetLine(value){return value?'<p class="budget">'+esc(value)+'</p>':""}
 function restaurantMatches(value){return value?all().filter(p=>["음식점","카페"].includes(p.category)&&matches(p,value)):[]}
 function mealKinds(p){if(!["음식점","카페"].includes(p.category))return [];const days=filterDay==="all"?dates:[filterDay];return [...new Set(days.flatMap(d=>mealSlots(d).filter(slot=>slot.value&&matches(p,slot.value)).map(slot=>slot.type)))]}
 function mealSourceURL(day,index){const url=new URL(config.sheetUrl);url.hash="gid="+SHEET_GID+(index>=0?"&range="+String.fromCharCode(65+dayCol(day))+(index+1):"");return url.href}
 function renderMeals(){const ds=filterDay==="all"?dates:[filterDay];$("#meal-list").innerHTML=ds.map(day=>'<section class="meal-day schedule-day"><div class="schedule-title"><strong>'+esc(day+" ("+weekdays[dates.indexOf(day)]+")")+'</strong><span>'+esc(region(day))+'</span></div>'+mealSlots(day).map(slot=>{
  const ps=restaurantMatches(slot.value),url=mealSourceURL(day,slot.index);
  const content=!slot.value?'<a class="meal-add" href="'+esc(url)+'" target="_blank" rel="noopener">＋ 식당 추가</a>':ps.length===1?'<button class="meal-place" data-meal-place="'+esc(ps[0].id)+'">'+esc(slot.value)+'</button>':ps.length>1?'<div class="meal-text">'+esc(slot.value)+'</div><div class="meal-options">'+ps.map(p=>'<button class="meal-place" data-meal-place="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div>':'<div class="meal-text">'+esc(slot.value)+'</div><a class="meal-map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(slot.value+" "+region(day)+" 日本")+'">지도 검색</a>';
- return '<div class="meal-row"><span class="meal-badge" data-meal="'+esc(slot.type)+'">'+mealPicto(slot.type)+'</span><div class="meal-slot"><strong>'+esc(slot.type)+'</strong><div class="meal-content">'+content+'</div></div>'+(slot.value?'<a class="meal-edit" aria-label="'+esc(day+" "+slot.type+" 수정")+'" href="'+esc(url)+'" target="_blank" rel="noopener">수정</a>':'')+'</div>'
+ return '<div class="meal-row"><span class="meal-badge" data-meal="'+esc(slot.type)+'">'+mealPicto(slot.type)+'</span><div class="meal-slot"><strong>'+esc(slot.type)+'</strong><div class="meal-content">'+content+'</div>'+budgetLine(slot.budget)+'</div>'+(slot.value?'<a class="meal-edit" aria-label="'+esc(day+" "+slot.type+" 수정")+'" href="'+esc(url)+'" target="_blank" rel="noopener">수정</a>':'')+'</div>'
  }).join("")+'</section>').join("");$$("[data-meal-place]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.mealPlace,true));}
 
 const coordsOK=p=>p.lat!=null&&p.lng!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
@@ -76,20 +86,20 @@ function renderDays(){
 function renderFilters(){$("#filters").innerHTML=["전체","관광","쇼핑","교통","음식점",...cats.filter(c=>!["관광","쇼핑","교통","음식점"].includes(c)&&all().some(p=>p.category===c))].map(c=>'<button class="filter '+(filterCat===c?"active":"")+'" data-cat="'+esc(c)+'">'+(c==="전체"?'':pictogram(c))+esc(c==="음식점"?"식당":c)+'</button>').join("");$$("#filters button").forEach(b=>b.onclick=()=>{filterCat=b.dataset.cat;selection=null;render();fitMap()})}
 function renderPlaces(){
  let items=visible();$("#scope").textContent=(filterDay==="all"?"전체 저장 장소":filterDay+" 일정 장소")+" · "+items.length+"곳";
- $("#places").innerHTML=items.length?items.map(p=>'<article class="place-card '+(selection===p.id?"selected":"")+'" tabindex="0" role="button" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 지도에서 보기"><span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div class="place-info"><h3>'+esc(p.name)+'</h3><p>'+esc(p.area||"지역 미정")+' · '+esc(dateLabel(p))+'</p>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+'</div></article>').join(""):'<div class="empty-state">해당하는 장소가 없어요.<br>전체 날짜를 보거나 원본 시트에서 장소를 추가해 보세요.</div>';
+ $("#places").innerHTML=items.length?items.map(p=>'<article class="place-card '+(selection===p.id?"selected":"")+'" tabindex="0" role="button" data-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 지도에서 보기"><span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div class="place-info"><h3>'+esc(p.name)+'</h3>'+budgetLine(placeBudgets(p).join(" · "))+'</div></article>').join(""):'<div class="empty-state">해당하는 장소가 없어요.<br>전체 날짜를 보거나 원본 시트에서 장소를 추가해 보세요.</div>';
  $$("#places .place-card").forEach(el=>{const id=el.dataset.id;el.onclick=()=>selectPlace(id,true);el.onkeydown=e=>{if(e.target===el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectPlace(id,true)}}});
  $("#tab-count").textContent=all().length;
 }
 function renderSchedule(){
  const ds=filterDay==="all"?dates:[filterDay];
- $("#schedule").innerHTML=ds.map(d=>'<section class="schedule-day"><div class="schedule-title"><strong>'+esc(d+" ("+weekdays[dates.indexOf(d)]+")")+'</strong><span>'+esc(region(d))+'</span></div>'+activityRows().filter(row=>row[0]||row.slice(1).some(Boolean)).map(row=>{
-  const v=row[dayCol(d)]||"",p=all().find(item=>matches(item,v));return '<div class="schedule-row"><span class="slot">'+esc(row[0]||"기타")+'</span><div class="slot-content">'+(v?(p?'<button data-sel="'+esc(p.id)+'">'+esc(v)+'</button>':esc(v)):'<span class="unset">미정</span>')+'</div></div>'
+ $("#schedule").innerHTML=ds.map(d=>'<section class="schedule-day"><div class="schedule-title"><strong>'+esc(d+" ("+weekdays[dates.indexOf(d)]+")")+'</strong><span>'+esc(region(d))+'</span></div>'+activitySlots(d).map(slot=>{
+  const v=slot.value,p=all().find(item=>matches(item,v));return '<div class="schedule-row"><span class="slot">'+esc(slot.type)+'</span><div class="slot-content">'+(v?(p?'<button data-sel="'+esc(p.id)+'">'+esc(v)+'</button>':esc(v)):'<span class="unset">미정</span>')+budgetLine(slot.budget)+'</div></div>'
  }).join("")+'</section>').join("");
  $$("[data-sel]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.sel,true));
 }
 function renderDetail(){
  const p=all().find(p=>p.id===selection); if(!p){$("#detail").innerHTML="";$("#detail").hidden=true;return}$("#detail").hidden=false;
- $("#detail").innerHTML='<span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div><strong>'+esc(p.name)+'</strong><p>'+esc([p.jp,p.area,dateLabel(p)].filter(Boolean).join(" · "))+'</p>'+(p.note?'<p>'+esc(p.note)+'</p>':'')+(!coordsOK(p)?'<p>좌표 미등록 · Google Maps에서 위치 확인</p>':'')+'<div class="detail-cta"><a href="'+esc(mapsLink(p))+'" target="_blank" rel="noopener">Google Maps</a><a class="route" href="'+esc(dirLink(p))+'" target="_blank" rel="noopener">길찾기</a><button id="detail-note">개인 메모</button></div></div>';
+ $("#detail").innerHTML='<span class="category-icon" data-category="'+esc(p.category)+'">'+pictogram(p.category)+'</span><div><strong>'+esc(p.name)+'</strong><p>'+esc([p.jp,p.area,dateLabel(p)].filter(Boolean).join(" · "))+'</p>'+budgetLine(placeBudgets(p).join(" · "))+(p.note?'<p>'+esc(p.note)+'</p>':'')+(!coordsOK(p)?'<p>좌표 미등록 · Google Maps에서 위치 확인</p>':'')+'<div class="detail-cta"><a href="'+esc(mapsLink(p))+'" target="_blank" rel="noopener">Google Maps</a><a class="route" href="'+esc(dirLink(p))+'" target="_blank" rel="noopener">길찾기</a><button id="detail-note">개인 메모</button></div></div>';
  $("#detail-note").onclick=()=>editNote(p.id);
 }
 function switchTab(name){tab=name;$$(".tab").forEach(el=>{el.classList.toggle("active",el.dataset.tab===name);el.setAttribute("aria-selected",el.dataset.tab===name)});$("#places-panel").hidden=name!=="places";$("#itinerary-panel").hidden=name!=="itinerary";$("#meals-panel").hidden=name!=="meals"}
