@@ -309,3 +309,7 @@ header{border:0;box-shadow:none}
 
 /* Vivid palette with white pictograms. A subtle neutral halo aids readability on yellow and green. */
 .category-icon[data-category="관광"] .picto,.marker[data-category="관광"] .picto,.category-icon[data-category="음식점"] .picto,.marker[data-category="음식점"] .picto,.marker[data-meal] .picto,.meal-badge .picto{stroke-width:2;filter:drop-shadow(0 0 .65px rgba(24,33,46,.85)) drop-shadow(0 .45px .45px rgba(24,33,46,.45))}
+
+/* All populated itinerary titles share the same blue type; only linked places are underlined. */
+.slot-content .slot-main,.slot-content button{color:var(--blue);font-weight:750}
+#map,#detail,.place-card,.meal-place{scroll-margin-top:76px}
