@@ -48,3 +48,165 @@
 /* Budget text replaces secondary region/date text on place cards. */
 .place-info h3:only-child{margin-bottom:0}
 .budget,.place-info .budget{font-size:13px;color:var(--muted);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+
+/* TRIP NOTE — winter journey editorial theme. All map, sheet and itinerary behavior is unchanged. */
+:root{
+  --ink:#172C49;
+  --muted:#52647B;
+  --blue:#1D62CD;
+  --blue-2:#E8F0FF;
+  --line:#D9DFE4;
+  --paper:#FFF9ED;
+  --cream:#FFF0C9;
+  --hero:#2368D8;
+  --coral:#F48279;
+  --yellow:#FFDB64;
+  color:var(--ink);
+  background:var(--paper);
+}
+body{background:var(--paper)}
+header{background:var(--paper);border-bottom:1px solid #e8dfca}
+.header-inner{padding-top:16px;padding-bottom:16px}
+.brand{color:#287BF4;letter-spacing:.055em;font-size:20px;font-weight:900}
+main{padding-top:24px}
+.trip-head{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;min-height:226px;padding:26px clamp(24px,4.3vw,64px);
+  background:var(--hero);border-radius:20px;margin-bottom:18px;
+  color:#fffaf0;border:1px solid #2061c8;
+}
+.hero-copy{position:relative;z-index:1;min-width:0;flex:1}
+.trip-head .eyebrow{
+  display:inline-flex;align-items:center;max-width:100%;
+  padding:7px 11px;border-radius:6px;letter-spacing:.065em;
+  color:#172C49;background:var(--yellow);font-size:12px;font-weight:850;
+  line-height:1.25;
+}
+.trip-head h1{margin:11px 0 9px;color:#FFFAED;letter-spacing:-.08em;font-size:clamp(43px,5.4vw,76px);font-weight:900;line-height:1.08;word-break:keep-all}
+.trip-head p{color:#fffaf0;font-weight:650;font-size:16px}
+.hero-art{
+  flex:0 1 44%;display:block;
+  width:44%;height:226px;max-width:480px;min-width:0;
+  object-fit:contain;object-position:center center;pointer-events:none;
+  user-select:none;
+}
+.days{gap:9px;padding:2px 1px 11px;margin:0}
+.day{
+  background:#fffdf8;border:1px solid #cbd5e4;
+  border-radius:12px;min-height:78px;
+  box-shadow:0 2px 0 #172c4909;color:var(--ink);
+  transition:background .14s,border-color .14s,transform .14s;
+}
+.day b{font-size:18px;font-weight:850;line-height:1.2}
+.day span{font-weight:600;color:var(--muted);line-height:1.3}
+.day.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 0 #1d62cd25}
+.day.active span{color:#F0F5FF}
+.day:hover:not(.active){border-color:var(--blue);background:#F0F5FF}
+.workspace{gap:18px;margin-top:6px}
+.map-panel,.list-panel{
+  border:1px solid #cbd5e4;background:#fff;
+  border-radius:17px;box-shadow:0 4px 0 #172c4908;
+}
+.map-panel{top:82px}
+.panel-head{background:#fffdf8;padding:15px 18px}
+.panel-head h2{font-weight:900;color:var(--ink);font-size:23px;letter-spacing:-.06em}
+.panel-head span{font-weight:550}
+.soft-button{
+  border:1px solid #C9D8EE;background:#E9F1FF;color:#1B57BC;
+  border-radius:9px;font-weight:800;
+}
+.map-controls button{border:1px solid #c3cfdd;color:var(--ink);border-radius:10px}
+.selected-detail{border-top:1px solid var(--line);background:#fffdf8}
+.tabs{
+  background:#F6F8FC;gap:6px;padding:8px 9px;
+  border-bottom:1px solid #d9e1ec;
+}
+.tab{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  gap:5px;padding:12px 10px;min-height:44px;border:1px solid transparent;
+  color:#4A5D78;border-radius:9px;font-size:16px;
+  font-weight:800;white-space:nowrap;letter-spacing:-.045em;
+}
+.tab span{font-size:12px;margin-left:0}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab:not(.active):hover{background:#E9EFF9;color:var(--blue)}
+.list-tools{padding:15px 14px 10px}
+.search-field{background:#F7F9FC;border-color:#D7E0EB;border-radius:10px}
+.search-field>span{color:#456B9C}
+.filter-row{padding:0 14px 11px;gap:6px}
+.filter{background:#fff;border:1px solid #D8E0EB;font-weight:700;color:#4A5D78;padding:8px 10px}
+.filter.active{background:var(--blue-2);color:var(--blue);border-color:#8DADE2}
+.scope{padding:1px 15px 9px;color:var(--muted)}
+.places{padding:0 12px 13px;gap:7px}
+.place-card{
+  background:#fff;border:1px solid #DCE3EC;
+  border-radius:11px;padding:11px 12px;gap:12px;min-height:76px;
+}
+.place-card:hover{border-color:#91B4EF;background:#F8FAFE}
+.place-card.selected{border-color:var(--blue);background:#EDF4FF;box-shadow:inset 0 0 0 1px #1d62cd}
+.place-info h3{font-weight:850;color:var(--ink)}
+.category-icon{width:44px;height:44px;border-radius:50%}
+.schedule-meta{background:#fff;padding:15px}
+.schedule-meta strong{font-weight:850}
+.schedule-day{border:1px solid #D4DDE9;border-radius:11px;padding:0 12px 10px;overflow:hidden;margin-bottom:10px;background:#fff}
+.schedule-title{
+  margin:0 -12px 3px;padding:12px;
+  background:#FFF1C9;color:var(--ink);
+  border-bottom:1px solid #F1E2B9;
+}
+.schedule-title strong{font-weight:850;letter-spacing:-.03em}
+.schedule-title span{color:#485C77;font-weight:700;text-align:right}
+.schedule-row,.meal-row{border-color:#E7EAF0}
+.schedule-row:nth-child(2),.meal-row:nth-child(2){border-top:0}
+.slot{font-weight:700;color:#4C607B}
+.slot-content button,.meal-place{color:var(--blue)}
+.meal-badge{border-radius:50%}
+.budget,.place-info .budget{color:#52647B;font-weight:650}
+footer{color:#64748A}
+dialog{border:1px solid #D9DFE4;border-radius:16px}
+@media(max-width:900px){
+  main{padding:18px}
+  .header-inner{padding:14px 18px}
+  .trip-head{min-height:196px;padding:20px 27px;margin-bottom:14px}
+  .trip-head h1{font-size:clamp(34px,6vw,54px)}
+  .hero-art{height:184px;max-width:380px;flex-basis:44%}
+  .map-panel{top:auto}
+  .workspace{gap:14px}
+}
+@media(max-width:540px){
+  main{padding:14px 12px 20px}
+  .header-inner{padding:13px 14px}
+  .brand{font-size:18px}
+  .trip-head{min-height:146px;padding:15px 13px 15px 16px;gap:0;border-radius:15px;margin-bottom:12px}
+  .trip-head .hero-copy{flex:0 0 55%}
+  .trip-head .eyebrow{font-size:10px;padding:6px 7px;letter-spacing:.025em;white-space:nowrap}
+  .trip-head h1{font-size:clamp(27px,7.7vw,39px);margin:9px 0 7px;letter-spacing:-.085em;white-space:nowrap}
+  .trip-head p{font-size:12px;line-height:1.4}
+  .hero-art{flex:0 0 45%;width:45%;height:112px;object-position:center;max-width:none}
+  .days{gap:7px;padding-bottom:9px}
+  .day{min-width:85px;min-height:68px;padding:10px 11px;border-radius:10px}
+  .day b{font-size:15px}
+  .day span{font-size:12px}
+  .workspace{gap:12px;margin-top:3px}
+  .map-panel,.list-panel{border-radius:14px}
+  .panel-head{padding:13px 12px}
+  .panel-head h2{font-size:20px}
+  .panel-head span{font-size:12px}
+  .map-controls button{width:42px;height:42px}
+  .tabs{padding:7px;gap:4px}
+  .tab{font-size:15px;padding:11px 7px}
+  .filter-row{padding:0 12px 10px;gap:5px}
+  .filter{font-size:12px;padding:8px 9px}
+  .list-tools{padding:13px 12px 10px}
+  .places{padding:0 10px 11px}
+  .place-card{min-height:70px;padding:10px;gap:10px}
+  .category-icon{width:40px;height:40px}
+  .schedule-meta{padding:13px}
+}
+@media(max-width:350px){
+  .trip-head{padding-left:12px;padding-right:8px}
+  .trip-head h1{font-size:25px}
+  .trip-head p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.day,.place-card{transition:none}}
