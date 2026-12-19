@@ -1,18 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const configKey="trip-private-config:v1:"+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/");
-function validConfig(c){
- if(!c||c.format!=="trip-private-config"||c.version!==1||typeof c.id!=="string"||!c.id||typeof c.title!=="string"||!c.title)throw Error("format");
- if(!Array.isArray(c.dates)||!c.dates.length||c.dates.length>25||!c.dates.every(d=>typeof d==="string")||!Array.isArray(c.weekdays)||c.weekdays.length!==c.dates.length)throw Error("dates");
- if(!Array.isArray(c.seed)||!c.seed.every(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&typeof p.category==="string"&&(!p.aliases||Array.isArray(p.aliases))))throw Error("places");
- if(!Array.isArray(c.rows)||c.rows.length<2||!c.rows.every(r=>Array.isArray(r)))throw Error("rows");
- const u=new URL(c.sheetUrl);
- if(u.protocol!=="https:"||u.hostname!=="docs.google.com"||!/^\/spreadsheets\/d\/[A-Za-z0-9_-]+(?:\/|$)/.test(u.pathname))throw Error("sheet");
- if(c.mapUrl){const m=new URL(c.mapUrl);if(m.protocol!=="https:"||!(m.hostname==="maps.app.goo.gl"||m.hostname==="www.google.com"||m.hostname==="google.com"||m.hostname==="maps.google.com"))throw Error("map")}
- return c;
-}
-let config=null;
-try {const raw=localStorage.getItem(configKey); if(raw)config=validConfig(JSON.parse(raw));}catch(e){}
+const config={"id":"nagoya-2027","title":"나고야여행","brandSubtitle":"JAPAN 2027","dateLabel":"JAN 21 — 26, 2027","subtitle":"일본 중부 · 5박 6일","scheduleLabel":"1월 21일 — 26일","sheetUrl":"https://docs.google.com/spreadsheets/d/126YnDmEDiImDpdGOCMhqShanVt1wiR1GCAQaHCDRARM/edit?usp=drivesdk","mapUrl":"https://maps.app.goo.gl/LggATWqHua45nkKD8?g_st=i","sheetGid":"0","dates":["1/21","1/22","1/23","1/24","1/25","1/26"],"weekdays":["목","금","토","일","월","화"],"seed":[{"id":"donki","name":"돈키호테 사카에 본점","jp":"ドン・キホーテ 栄本店","area":"나고야 · 사카에","category":"쇼핑","lat":35.170189,"lng":136.906417,"query":"ドン・キホーテ 栄本店 名古屋","aliases":["돈키","돈키호테","ドン・キホーテ"]},{"id":"sakae","name":"사카에 역","jp":"栄駅","area":"나고야 · 사카에","category":"교통","lat":35.16999,"lng":136.90882,"query":"栄駅 名古屋","aliases":["사카에역","사카에 역","栄駅"]},{"id":"shirakawa","name":"시라카와고","jp":"白川郷","area":"기후 · 시라카와","category":"관광","lat":36.2573,"lng":136.9068,"query":"白川郷 荻町","aliases":["시라카와고","시라카와","白川郷"]},{"id":"morning","name":"미야가와 아침시장","jp":"宮川朝市","area":"다카야마","category":"관광","lat":36.14469,"lng":137.25785,"query":"宮川朝市 高山","aliases":["미야가와","아침시장","시장 후 이동","朝市"]},{"id":"ghibli","name":"지브리 파크","jp":"ジブリパーク","area":"나가쿠테 · 아이치","category":"관광","lat":35.1725,"lng":137.0898,"query":"ジブリパーク 長久手","aliases":["지브리","ジブリ"]},{"id":"airport","name":"츄부국제공항","jp":"中部国際空港","area":"도코나메 · 아이치","category":"교통","lat":34.85833,"lng":136.80528,"query":"中部国際空港 セントレア","aliases":["츄부국제공항","주부국제공항","츄부 국제공항","공항","中部国際空港"]}],"rows":[["","1/21(목)","1/22(금)","1/23(토)","1/24(일)","1/25(월)","1/26(화)"],["장소","다카야마","다카야마","다카야마","나고야","나고야","나고야"],["오전","","시라카와고","시장 후 이동","지브리","",""],["오후","","","","","",""],["저녁","","","","","",""]],"mapCenter":{"lat":35.59,"lng":136.99,"zoom":8}};
 const key="trip-private-records:v1:"+location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/")+":"+(config?.id||"setup");
 const SHEET_ID=config?new URL(config.sheetUrl).pathname.match(/\/d\/([A-Za-z0-9_-]+)/)[1]:"";
 const SHEET_GID=config&&/^\d+$/.test(String(config.sheetGid))?String(config.sheetGid):"0";
@@ -104,9 +92,8 @@ $("#import").onchange=async e=>{try{const file=e.target.files[0];if(!file)return
 function syncStatus(message){$("#sync-status").textContent=message;$("#refresh").title=message;$("#refresh").setAttribute("aria-label","일정 갱신 — "+message);}
 let syncBusy=false;function syncSheet(user=false){if(!config||!SHEET_ID||syncBusy)return;syncBusy=true;$("#refresh").disabled=true;syncStatus("Google Sheets에서 일정을 불러오는 중…");const cb="tripSheetResponse_"+Date.now(),script=document.createElement("script");let timer;function finish(ok,msg){clearTimeout(timer);delete window[cb];script.remove();syncBusy=false;$("#refresh").disabled=false;syncStatus(msg);if(user)toast(msg)}window[cb]=response=>{try{if(response?.status==="error"||!response?.table?.rows)throw Error("sheet");const rows=response.table.rows.map(r=>Array.from({length:dates.length+1},(_,i)=>String(r.c?.[i]?.f??r.c?.[i]?.v??"")));if(rows.length<3||!rows[0].slice(1).some(Boolean))throw Error("shape");const changed=JSON.stringify(rows)!==JSON.stringify(data.rows);data.rows=rows;data.syncAt=new Date().toISOString();store();if(changed){if(selection&&!visible().some(p=>p.id===selection))selection=null;render();if(!selection)fitMap()}finish(true,"원본 일정표 갱신 완료 · "+new Date(data.syncAt).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}))}catch(e){finish(false,"원본을 읽지 못했어요. 저장된 일정 표시 중")}};script.onerror=()=>finish(false,"원본을 읽지 못했어요. 저장된 일정 표시 중");timer=setTimeout(()=>finish(false,"연결이 지연돼 저장된 일정을 표시합니다."),12000);script.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?gid="+encodeURIComponent(SHEET_GID)+"&range="+encodeURIComponent("A1:"+String.fromCharCode(65+Math.min(dates.length,25))+"50")+"&headers=0&tqx="+encodeURIComponent("out:json;responseHandler:"+cb)+"&_="+Date.now();document.head.append(script)}
 $("#refresh").onclick=()=>syncSheet(true);
-function setPrivateFields(){
- if(!config){$("#setup").hidden=false;$("#trip-content").hidden=true;$("#refresh").hidden=true;$$(".sheet-link").forEach(a=>a.hidden=true);return}
- $("#setup").hidden=true;$("#trip-content").hidden=false;$("#refresh").hidden=false;
+function setTripFields(){
+ $("#trip-content").hidden=false;$("#refresh").hidden=false;
  document.title=config.title;$("#trip-title").textContent=config.title;$("#trip-date").textContent=config.dateLabel||"";
  $("#trip-subtitle").textContent=config.subtitle||"";$("#brand-subtitle").textContent=config.brandSubtitle||"MY TRAVEL";
  $("#schedule-label").textContent=config.scheduleLabel||dates[0]+" — "+dates.at(-1);
@@ -115,23 +102,7 @@ function setPrivateFields(){
  $("#map-list-link").href=config.mapUrl||"#";$("#map-list-link").hidden=!config.mapUrl;
  $("#date").replaceChildren(new Option("미정",""),...dates.map(d=>new Option(d,d)));
 }
-async function importConfig(input){
- const file=input.files?.[0];if(!file)return;
- try{
-  const c=validConfig(JSON.parse(await file.text()));
-  if(config&&!confirm("현재 기기의 여행 설정을 이 파일로 교체할까요?"))return;
-  localStorage.setItem(configKey,JSON.stringify(c));location.reload();
- }catch(e){toast("올바른 여행 설정 파일인지 또는 기기 저장소 사용이 가능한지 확인해 주세요.");input.value=""}
-}
-$("#setup-file").onchange=e=>importConfig(e.target);
-$("#replace-config").onchange=e=>importConfig(e.target);
-$("#settings").onclick=()=>$("#config-dialog").showModal();
-$("#export-config").onclick=()=>{
- if(!config)return toast("먼저 여행 설정을 불러와 주세요.");
- const blob=new Blob([JSON.stringify(config,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="trip-private-config.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
-};
-setPrivateFields();
+setTripFields();
 if(config){
  window.addEventListener("online",()=>syncSheet(false));window.addEventListener("focus",()=>syncSheet(false));document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncSheet(false)});setInterval(()=>{if(!document.hidden)syncSheet(false)},45000);switchTab("places");render();fitMap();syncSheet(false);
 }
