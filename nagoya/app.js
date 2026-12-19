@@ -115,8 +115,9 @@ function unproject(x,y,z){const n=256*2**z;return {lat:Math.atan(Math.sinh(Math.
 let tileCache=new Map();
 // The original 256-pixel Web Mercator camera also drives a 512-pixel
 // MapLibre vector base. Pins, pinch/drag, selection and fit remain unchanged.
-let vectorMap=null,vectorReady=false,vectorSize="",vectorCamera="",vectorTimer=null;
+let vectorMap=null,vectorReady=false,vectorSize="",vectorCamera="",vectorTimer=null,canvasRenderer=null,canvasAttempted=false;
 function syncVector(w,h){
+ if(canvasRenderer){canvasRenderer.setCamera(center,zoom,w,h);return}
  if(!vectorMap)return;
  try{
   const size=w+"/"+h;if(size!==vectorSize){vectorSize=size;vectorMap.resize()}
@@ -124,12 +125,23 @@ function syncVector(w,h){
   if(camera!==vectorCamera){vectorCamera=camera;vectorMap.jumpTo({center:[center.lng,lat],zoom:zoom-1,bearing:0,pitch:0})}
  }catch(e){useRasterMap()}
 }
+function activateCanvasMap(){
+ vectorReady=true;$("#vector-map").style.opacity="1";tiles.hidden=true;
+ $("#vector-attribution").hidden=false;$("#map-language-status").hidden=true;$("#map-error").hidden=true;
+ for(const img of tileCache.values())img.remove();tileCache.clear();drawMap();
+}
 function useRasterMap(){
  clearTimeout(vectorTimer);vectorReady=false;const prev=vectorMap;vectorMap=null;vectorSize="";vectorCamera="";
- const pane=$("#vector-map");pane.style.opacity="0";
- tiles.hidden=false;$("#vector-attribution").hidden=true;$("#map-language-status").hidden=false;
+ const pane=$("#vector-map");pane.style.opacity="0";tiles.hidden=false;$("#vector-attribution").hidden=true;
  if(prev){try{prev.remove()}catch(e){}}
- drawMap();
+ if(!canvasAttempted&&window.TripCanvasMap){
+  canvasAttempted=true;$("#map-language-status").hidden=true;
+  try{
+   canvasRenderer=window.TripCanvasMap.create(pane,activateCanvasMap,()=>{canvasRenderer=null;vectorReady=false;pane.style.opacity="0";tiles.hidden=false;$("#vector-attribution").hidden=true;$("#map-language-status").hidden=false;drawMap()});
+   drawMap();return;
+  }catch(e){canvasRenderer=null}
+ }
+ $("#map-language-status").hidden=false;drawMap();
 }
 function initEnglishMap(){
  const pane=$("#vector-map");if(!pane||!config)return;
