@@ -103,10 +103,7 @@ function editNote(id){const p=all().find(p=>p.id===id);if(!p)return;$("#note-nam
 $("#add").onclick=()=>sourceEdit(true);$$("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function parseCoords(s){let m=s.match(/(-?\d+(?:\.\d+)?)[,\s]+\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;let p={lat:+m[1],lng:+m[2]};return coordsOK(p)?p:null}function fromLink(s){if(!s)return null;let d=s;try{d=decodeURIComponent(s)}catch(e){}let m=d.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/);if(m)return parseCoords(m[1]+","+m[2]);m=d.match(/@(-?[\d.]+),(-?[\d.]+)/);return m?parseCoords(m[1]+","+m[2]):null}
 $("#place-form").onsubmit=e=>{e.preventDefault();const id=$("#edit-id").value;if(!id)return;const note=$("#note").value.trim();if(note)data.notes[id]=note;else delete data.notes[id];store();$("#place-dialog").close();render();toast("개인 메모를 저장했어요.")};
-$("#backup").onclick=()=>$("#backup-dialog").showModal();
-$("#download").onclick=()=>{const blob=new Blob([JSON.stringify({format:"trip-personal-records",version:2,notes:data.notes,visited:data.visited,legacy:{custom:data.custom,overrides:data.overrides,hidden:data.hidden}},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="trip-personal-records.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
-$("#import").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const b=JSON.parse(await file.text());if(!Array.isArray(b.visited))throw Error("format");let notes={};if(b.format==="trip-personal-records"&&b.version===2&&b.notes&&typeof b.notes==="object"){for(const [id,n] of Object.entries(b.notes))if(typeof n==="string")notes[id]=n}else if(["nagoya-trip-note","trip-note"].includes(b.format)&&b.version===1){for(const p of [...Object.values(b.overrides||{}),...(Array.isArray(b.custom)?b.custom:[])])if(p?.id&&typeof p.note==="string")notes[p.id]=p.note}else throw Error("format");if(!confirm("현재 기기의 개인 메모와 방문 기록을 이 백업으로 교체할까요? 원본 시트는 수정되지 않습니다."))return;data.notes=notes;data.visited=b.visited.filter(v=>typeof v==="string");store();render();$("#backup-dialog").close();toast("개인 기록을 가져왔어요.")}catch{toast("올바른 백업 파일인지 확인해 주세요.")}finally{e.target.value=""}};
-function syncStatus(message){$("#sync-status").textContent=message;$("#refresh").title=message;$("#refresh").setAttribute("aria-label","일정 갱신 — "+message);}
+function syncStatus(message){$("#sync-status").textContent=message;}
 let syncBusy=false,requestSequence=0;
 function readGviz(params){
  return new Promise((resolve,reject)=>{
@@ -117,14 +114,13 @@ function readGviz(params){
   const q=new URLSearchParams({...params,tqx:"out:json;responseHandler:"+cb,_:String(Date.now())});script.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?"+q.toString();document.head.append(script);
  });
 }
-async function syncSheet(user=false){if(!config||!SHEET_ID||syncBusy)return;syncBusy=true;const before=JSON.stringify([data.rows,data.sharedPlaces]);$("#refresh").disabled=true;syncStatus("Google Sheets에서 일정을 불러오는 중…");$("#places-sync-status").textContent="장소 목록 연결 중…";
+async function syncSheet(user=false){if(!config||!SHEET_ID||syncBusy)return;syncBusy=true;const before=JSON.stringify([data.rows,data.sharedPlaces]);syncStatus("Google Sheets에서 일정을 불러오는 중…");$("#places-sync-status").textContent="장소 목록 연결 중…";
  const scheduleJob=readGviz({gid:SHEET_GID,range:"A1:"+String.fromCharCode(65+Math.min(dates.length,25))+"50",headers:"0"}).then(table=>{const rows=table.rows.map(r=>Array.from({length:dates.length+1},(_,i)=>String(r.c?.[i]?.f??r.c?.[i]?.v??"")));if(rows.length<3||!rows[0].slice(1).some(Boolean))throw Error("shape");data.rows=rows;data.syncAt=new Date().toISOString();syncStatus("원본 일정표 갱신 완료 · "+new Date(data.syncAt).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Seoul"}));return true}).catch(()=>{syncStatus("원본을 읽지 못했어요. 저장된 일정 표시 중");return false});
  const placeJob=readGviz({gid:String(config.placesGid),range:"A1:K1000",headers:"1"}).then(table=>{data.sharedPlaces=parseSharedPlaces(table);$("#places-sync-status").textContent="원본 장소 목록 연동됨";return true}).catch(()=>{$("#places-sync-status").textContent=Array.isArray(data.sharedPlaces)?"장소 목록 연결 지연 · 마지막으로 읽은 목록 표시 중":"장소목록 시트 연결 전 · 기본 장소 표시 중";return false});
- const [scheduleOk,placeOk]=await Promise.all([scheduleJob,placeJob]);store();if(before!==JSON.stringify([data.rows,data.sharedPlaces])){if(selection&&!all().some(p=>p.id===selection))selection=null;render();if(!selection)fitMap()}syncBusy=false;$("#refresh").disabled=false;if(user)toast(scheduleOk&&placeOk?"일정과 장소 목록을 갱신했어요.":scheduleOk?"일정을 갱신했어요. 장소 목록 연결을 확인해 주세요.":"연결을 확인해 주세요.");
+ const [scheduleOk,placeOk]=await Promise.all([scheduleJob,placeJob]);store();if(before!==JSON.stringify([data.rows,data.sharedPlaces])){if(selection&&!all().some(p=>p.id===selection))selection=null;render();if(!selection)fitMap()}syncBusy=false;if(user)toast(scheduleOk&&placeOk?"일정과 장소 목록을 갱신했어요.":scheduleOk?"일정을 갱신했어요. 장소 목록 연결을 확인해 주세요.":"연결을 확인해 주세요.");
 }
-$("#refresh").onclick=()=>syncSheet(true);
 function setTripFields(){
- $("#trip-content").hidden=false;$("#refresh").hidden=false;
+ $("#trip-content").hidden=false;
  document.title=config.title;$("#trip-title").textContent=config.title;$("#trip-date").textContent=config.dateLabel||"";
  $("#trip-subtitle").textContent=config.subtitle||"";$("#brand-subtitle").textContent=config.brandSubtitle||"MY TRAVEL";
  $("#schedule-label").textContent=config.scheduleLabel||dates[0]+" — "+dates.at(-1);
