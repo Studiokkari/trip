@@ -46,13 +46,13 @@ function create(pane,onReady,onFail){
  function labels(z){
   const all=[],placed=[],seen=new Map(),W=camera.w,H=camera.h;
   candidates("place",p=>{const c=p.class||"",rank=Number(p.rank)||10;if(z<8&&!["country","state","city","town"].includes(c))return null;if(z<11&&["suburb","neighbourhood","quarter"].includes(c))return null;const big=["country","city","town"].includes(c);return {priority:big?2+rank/20:6+rank/20,size:big?16:12,color:big?"#2F4051":"#516574",weight:big?"700":"600"}},all);
-  if(z>=11)candidates("poi",p=>{const c=p.class||"",sub=p.subclass||"";if(c==="rail"||c==="airport"||["station","subway","railway","halt"].includes(sub))return {priority:0,size:13,color:"#1A63B5",weight:"700",station:true};return null},all);
-  if(z>=9)candidates("aerodrome_label",()=>({priority:1,size:13,color:"#1A63B5",weight:"700",station:true}),all);
+  if(z>=11)candidates("poi",p=>{const c=p.class||"",sub=p.subclass||"";if(c==="rail"||c==="airport"||["station","subway","railway","halt"].includes(sub))return {priority:0,size:13,color:"#287BF4",weight:"700",station:true};return null},all);
+  if(z>=9)candidates("aerodrome_label",()=>({priority:1,size:13,color:"#287BF4",weight:"700",station:true}),all);
   if(z>=12)candidates("transportation_name",p=>{const c=p.class||"";if(!["motorway","trunk","primary","secondary","tertiary","minor"].includes(c)||z<14&&["minor","tertiary"].includes(c))return null;return {priority:10,size:11,color:"#5D6975",weight:"500"}},all);
   candidates("water_name",()=>({priority:15,size:11,color:"#437E9D",weight:"500"}),all);
   all.sort((a,b)=>a.priority-b.priority);for(const a of all){if(placed.length>=100)break;const s=a.size;ctx.font=a.weight+" "+s+"px system-ui,sans-serif";const w=Math.min(W-8,ctx.measureText(a.name).width),extra=a.station?17:0,x=a.x-w/2-extra/2,y=a.y-s/2;if(x<3||x+w+extra>W-3||y<3||y+s>H-3)continue;
    const duplicates=seen.get(a.name)||[];if(duplicates.some(q=>Math.hypot(a.x-q.x,a.y-q.y)<110))continue;const b={x:x-4,y:y-4,w:w+extra+8,h:s+8};if(placed.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y))continue;placed.push(b);duplicates.push(a);seen.set(a.name,duplicates);
-   if(a.station){ctx.fillStyle="#3582C6";ctx.strokeStyle="#FFFFFF";ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,a.y-7,13,14,3):ctx.rect(x,a.y-7,13,14);ctx.fill();ctx.stroke();ctx.strokeStyle="#FFFFFF";ctx.lineWidth=1.2;ctx.strokeRect(x+3,a.y-4,7,6);ctx.beginPath();ctx.moveTo(x+4,a.y+3);ctx.lineTo(x+3,a.y+5);ctx.moveTo(x+9,a.y+3);ctx.lineTo(x+10,a.y+5);ctx.stroke()}
+   if(a.station){ctx.fillStyle="#287BF4";ctx.strokeStyle="#FFFFFF";ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,a.y-7,13,14,3):ctx.rect(x,a.y-7,13,14);ctx.fill();ctx.stroke();ctx.strokeStyle="#FFFFFF";ctx.lineWidth=1.2;ctx.strokeRect(x+3,a.y-4,7,6);ctx.beginPath();ctx.moveTo(x+4,a.y+3);ctx.lineTo(x+3,a.y+5);ctx.moveTo(x+9,a.y+3);ctx.lineTo(x+10,a.y+5);ctx.stroke()}
    ctx.textAlign="left";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.strokeStyle="#FFFFFF";ctx.lineWidth=3;ctx.strokeText(a.name,x+extra,a.y,w);ctx.fillStyle=a.color;ctx.fillText(a.name,x+extra,a.y,w)
   }}
  function draw(){
@@ -62,17 +62,17 @@ function create(pane,onReady,onFail){
   for(const key of queue.keys())if(!necessary.has(key))queue.delete(key);
   if(!frameTiles.length){if(!ready&&requested>0&&requested===errors)fail();return}
   const ratio=Math.min(window.devicePixelRatio||1,2),ww=Math.round(w*ratio),hh=Math.round(h*ratio);
-  if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;canvas.style.width=w+"px";canvas.style.height=h+"px"}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#F4F2EB";ctx.fillRect(0,0,w,h);
-  fill("landuse",p=>["residential","commercial","industrial","retail"].includes(p.class)?"#EAE6DF":p.class==="cemetery"?"#CFE3C4":null);
+  if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;canvas.style.width=w+"px";canvas.style.height=h+"px"}ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,w,h);
+  fill("landuse",p=>["residential","commercial","industrial","retail"].includes(p.class)?"#F1F2F3":p.class==="cemetery"?"#CFE3C4":null);
   fill("landcover",p=>["wood","grass","farmland"].includes(p.class)?(p.class==="wood"?"#C5DDB8":"#D8E7C7"):null);
   fill("park",()=>"#C6E2C0");fill("water",()=>"#B6DDEB");strokes("waterway",()=>["#9ACBDF",Math.max(1,zoom-11)]);
-  if(zoom>=13)fill("building",()=>"#E2DDD6");
+  if(zoom>=13)fill("building",()=>"#DFE2E4");
   strokes("boundary",p=>["#B4BBC3",p.admin_level<=4?1.2:0.7,[4,5]]);
   const high=["motorway","trunk","primary","secondary"],minor=["tertiary","minor","service","track","path","footway","pedestrian","cycleway"],rails=["rail","transit","subway","tram","light_rail","monorail"];
-  strokes("transportation",p=>{const c=p.class||"";if(!minor.includes(c))return null;if(zoom<11||zoom<13&&["service","path","footway","track","cycleway"].includes(c))return null;return [c==="tertiary"?"#FFFDFC":"#FFFFFF",c==="tertiary"?3:zoom>=16?2.2:1.2,p.brunnel==="tunnel"?[3,3]:[]]});
+  strokes("transportation",p=>{const c=p.class||"";if(!minor.includes(c))return null;if(zoom<11||zoom<13&&["service","path","footway","track","cycleway"].includes(c))return null;return ["#FFFFFF",c==="tertiary"?3:zoom>=16?2.2:1.2,p.brunnel==="tunnel"?[3,3]:[]]});
   const mainRoad=p=>high.includes(p.class)&&(zoom>=9.5||p.class!=="secondary");
-  strokes("transportation",p=>mainRoad(p)?["#D4CCBE",zoom>=14?6.5:2.5]:null);
-  strokes("transportation",p=>mainRoad(p)?[["motorway","trunk"].includes(p.class)?"#F6D99A":"#FFFEFA",zoom>=14?4.6:1.5,p.brunnel==="tunnel"?[4,3]:[]]:null);
+  strokes("transportation",p=>mainRoad(p)?["#CBD0D5",zoom>=14?6.5:2.5]:null);
+  strokes("transportation",p=>mainRoad(p)?[["motorway","trunk"].includes(p.class)?"#F6D99A":"#FFFFFF",zoom>=14?4.6:1.5,p.brunnel==="tunnel"?[4,3]:[]]:null);
   strokes("transportation",p=>zoom>=11&&rails.includes(p.class)?["#FFFFFF",zoom>=14?4.5:2.5]:null);
   strokes("transportation",p=>zoom>=11&&rails.includes(p.class)?["#8295A5",zoom>=14?1.8:1,[4,3]]:null);labels(zoom-1);
   if(!ready&&frameTiles.length+errors>=requested&&frameTiles.length){ready=true;clearTimeout(timer);onReady()}

@@ -1,1 +1,1 @@
-{"name": "나고야여행", "short_name": "나고야여행", "start_url": "./", "display": "standalone", "background_color": "#f5f7fa", "theme_color": "#f5f7fa", "icons": [{"src": "icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
+{"name":"나고야여행","short_name":"나고야여행","start_url":"./","display":"standalone","background_color":"#FFFFFF","theme_color":"#FFFFFF","icons":[{"src":"icon.svg?v=3","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
