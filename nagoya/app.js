@@ -137,13 +137,13 @@ function renderPlaces(){
 function renderLodgings(){
  const items=lodgingVisible();
  $("#lodging-list").innerHTML=items.length?items.map(p=>'<article class="place-card lodging-card '+(selection===p.id?"selected":"")+'" tabindex="0" role="button" data-lodging-id="'+esc(p.id)+'" aria-label="'+esc(p.stayLabel||p.name)+' 숙소 보기"><span class="category-icon" data-category="숙소">'+pictogram("숙소")+'</span><div class="place-info"><h3>'+esc(p.stayLabel||p.name)+'</h3>'+(p.stayRange||dateList(p).length?'<p class="lodging-date">'+esc(dateLabel(p))+'</p>':'')+budgetLine(placeBudgets(p).join(" · "))+'</div></article>').join(""):'<div class="empty-state">등록된 숙소가 없어요.</div>';
- $("[data-lodging-id]").forEach(el=>{el.onclick=()=>selectPlace(el.dataset.lodgingId,true);el.onkeydown=e=>{if(e.target===el&&["Enter"," "].includes(e.key)){e.preventDefault();selectPlace(el.dataset.lodgingId,true)}}});
+ $$("[data-lodging-id]").forEach(el=>{el.onclick=()=>selectPlace(el.dataset.lodgingId,true);el.onkeydown=e=>{if(e.target===el&&["Enter"," "].includes(e.key)){e.preventDefault();selectPlace(el.dataset.lodgingId,true)}}});
  $("#lodging-location-status").hidden=!items.some(p=>!coordsOK(p));
 }
 function renderSchedule(){
  const ds=filterDay==="all"?dates:[filterDay];
  $("#schedule").innerHTML=ds.map(d=>'<section class="schedule-day"><div class="schedule-title"><strong>'+esc(d+" ("+weekdays[dates.indexOf(d)]+")")+'</strong><span>'+esc(region(d))+'</span></div>'+activitySlots(d).map(slot=>{
-  const v=slot.value,p=all().find(item=>matches(item,v));return '<div class="schedule-row"><span class="slot">'+esc(slot.type)+'</span><div class="slot-content">'+(v?(p?'<button data-sel="'+esc(p.id)+'">'+esc(v)+'</button>':esc(v)):'<span class="unset">미정</span>')+budgetLine(slot.budget)+'</div></div>'
+  const v=slot.value,p=all().find(item=>matches(item,v));return '<div class="schedule-row"><span class="slot">'+esc(slot.type)+'</span><div class="slot-content">'+(v?(p?'<button data-sel="'+esc(p.id)+'">'+esc(v)+'</button>':'<span class="slot-main">'+esc(v)+'</span>'):'<span class="unset">미정</span>')+budgetLine(slot.budget)+'</div></div>'
  }).join("")+'</section>').join("");
  $$("[data-sel]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.sel,true));
 }
@@ -154,7 +154,30 @@ function renderDetail(){
 }
 function switchTab(name){tab=name;$$(".tab").forEach(el=>{el.classList.toggle("active",el.dataset.tab===name);el.setAttribute("aria-selected",el.dataset.tab===name)});$("#places-panel").hidden=name!=="places";$("#itinerary-panel").hidden=name!=="itinerary";$("#meals-panel").hidden=name!=="meals";$("#lodgings-panel").hidden=name!=="lodgings"}
 function render(){renderDays();renderFilters();renderPlaces();renderSchedule();renderMeals();renderLodgings();renderDetail();drawMap();$("#map-caption").textContent=tab==="lodgings"?(lodgingVisible().some(coordsOK)?"숙소 위치":"숙소 위치 등록 후 지도에 표시됩니다."):tab==="meals"?(filterDay==="all"?"날짜별 식당 위치":filterDay+" 식당 위치"):filterDay==="all"?"저장한 장소를 지도에 표시합니다.":filterDay+" · "+region(filterDay)+" 일정 장소";}
-function selectPlace(id,focusMap,fromMap=false){const p=all().find(e=>e.id===id);if(!p)return;selection=id;if(fromMap){if(!["meals","lodgings"].includes(tab))switchTab("places");if(!visible().some(e=>e.id===id)){filterDay="all";filterCat="전체";search="";$("#search").value=""}}else if(!visible().some(e=>e.id===id)){filterCat="전체";search="";$("#search").value="";if(!dateList(p).includes(filterDay))filterDay="all"}if(focusMap&&coordsOK(p)){center={lat:Number(p.lat),lng:Number(p.lng)};zoom=16}render();if(fromMap){const card=tab==="meals"?$("[data-meal-place]").find(el=>el.dataset.mealPlace===id):tab==="lodgings"?$("[data-lodging-id]").find(el=>el.dataset.lodgingId===id):$("#places .place-card").find(el=>el.dataset.id===id);if(card&&window.innerWidth>900)card.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(focusMap&&window.innerWidth<=900){$("#map").scrollIntoView({block:"start",behavior:"smooth"})}}
+function selectPlace(id,focusMap,fromMap=false){
+ const p=all().find(e=>e.id===id);if(!p)return;selection=id;
+ if(fromMap){
+  if(!["meals","lodgings"].includes(tab))switchTab("places");
+  if(!visible().some(e=>e.id===id)){filterDay="all";filterCat="전체";search="";$("#search").value=""}
+ }else if(!visible().some(e=>e.id===id)){
+  filterCat="전체";search="";$("#search").value="";if(!dateList(p).includes(filterDay))filterDay="all";
+ }
+ const hasCoordinates=coordsOK(p);
+ if(focusMap&&hasCoordinates){center={lat:Number(p.lat),lng:Number(p.lng)};zoom=16}
+ render();
+ if(fromMap){
+  const cards=tab==="meals"?$$("[data-meal-place]"):tab==="lodgings"?$$("[data-lodging-id]"):$$("#places .place-card");
+  const card=cards.find(el=>(el.dataset.mealPlace||el.dataset.lodgingId||el.dataset.id)===id);
+  if(window.innerWidth>900&&card)card.scrollIntoView({block:"nearest",behavior:"smooth"});
+  else $("#detail").scrollIntoView({block:"nearest",behavior:"smooth"});
+ }else if(focusMap){
+  // Show a useful Google Maps lookup for places that do not yet have sheet coordinates.
+  if(!hasCoordinates){
+   $("#detail").scrollIntoView({block:"nearest",behavior:"smooth"});
+   toast(p.lodgingPlanOnly?"숙소명을 등록하면 위치를 확인할 수 있어요.":"좌표가 아직 없어요. 아래 Google Maps에서 검색할 수 있어요.");
+  }else if(window.innerWidth<=900)$("#map").scrollIntoView({block:"start",behavior:"smooth"});
+ }
+}
 $$(".tab").forEach(b=>b.onclick=()=>{selection=null;switchTab(b.dataset.tab);render();fitMap()});
 $("#search").oninput=e=>{search=e.target.value;selection=null;renderPlaces();renderDetail();drawMap()};
 const map=$("#map"),tiles=$("#tiles"),markerLayer=$("#markers");
