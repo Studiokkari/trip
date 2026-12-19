@@ -509,3 +509,8 @@ main{padding:18px 18px 85px}
 /* A single divider clearly separates the route network from the daily overview. */
 .map-edit img{display:block;width:27px;height:28px;object-fit:contain}
 #schedule:not([hidden]){border-top:1px solid #171717;margin:23px 8px 0;padding:18px 0 4px}
+
+/* Preserve the supplied airplane silhouette at every size. */
+.flight-picto{object-fit:contain;aspect-ratio:1;display:block;flex:none}
+.route-stop-icon .flight-picto{width:27px;height:27px}
+.marker .flight-picto,.category-icon .flight-picto{filter:brightness(0) invert(1)}

@@ -30,7 +30,10 @@ function placeButton(name,label,css="route-stop-label"){
  if(p)return '<button type="button" class="'+css+'" data-journey-place="'+esc(p.id)+'">'+esc(label||name)+'</button>';
  return '<span class="'+css+'">'+esc(label||name)+'</span>';
 }
-function journeyIcon(name){if(/국제공항/.test(name))return '<svg class="picto" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 4-5 5-8-2-2 2 7 4-3 4-3 1 2 2 4-1 4-4 4 7 2-2-2-8 5-5a2 2 0 0 0-3-3Z"/></svg>';const p=exactPlace(name);return pictogram(p?.category||"교통")}
+function isAirPlace(name){return /국제\s*공항|국제선\s*터미널|인천공항|김포공항|항공편/.test(String(name||""))}
+function flightPicto(){return '<img class="picto flight-picto" src="airplane.webp" width="27" height="27" alt="" aria-hidden="true">'}
+function placePicto(p){return isAirPlace(p?.name)?flightPicto():pictogram(p?.category||"교통")}
+function journeyIcon(name){return isAirPlace(name)?flightPicto():placePicto(exactPlace(name))}
 function stop(name){const p=exactPlace(name);return '<div class="route-stop"><span class="route-stop-icon" data-category="'+esc(p?.category||"교통")+'">'+journeyIcon(name)+'</span>'+placeButton(name)+'</div>'}
 function fareText(v){v=String(v??"").trim();return v?v==="0"?"무료":v+"엔":"요금 확인"}
 function fareSum(rows){
@@ -106,7 +109,7 @@ function eventCategory(row,p){
 }
 function timelineStop(name,time,p,category,extra="",iconName=name){
  const cat=category||p?.category||"교통",label=p?'<button class="route-stop-label" type="button" data-journey-place="'+esc(p.id)+'">'+esc(name)+'</button>':'<span class="route-stop-label">'+esc(name)+'</span>';
- const icon=/국제공항/.test(iconName)?journeyIcon(iconName):pictogram(cat);
+ const icon=isAirPlace(iconName)?flightPicto():pictogram(cat);
  return '<div class="route-visit"><div class="route-stop"><span class="route-stop-icon" data-category="'+esc(cat)+'">'+icon+'</span><div class="route-stop-main"><span class="route-time">'+esc(time)+'</span>'+label+'</div></div>'+extra+'</div>';
 }
 function activityExtra(row,notes=true,omitCost=false){
@@ -139,7 +142,7 @@ function timelineFor(day,rows,details){
   const p=exactPlace(node.name),incoming=node.incoming;
   const transportDetail=!!row&&!!incoming&&modeInfo(incoming[4]).key!=="walk"&&(!!row[4]||!!row[5])&&!/지브리 파크$/.test(row[2]);
   const isHotel=row&&isStay(row);
-  const displayTitle=row&&!transportDetail&&!isHotel&&(!incoming||modeInfo(incoming[4]).key==="walk")&&row[2]&&!/도착|이동|복귀|출발/.test(row[2])?row[2]:node.name;
+  const displayTitle=row&&isAirPlace(node.name)&&/공항\s*T[12]\s*(도착|출발)/.test(row[2])?row[2]:row&&!transportDetail&&!isHotel&&(!incoming||modeInfo(incoming[4]).key==="walk")&&row[2]&&!/도착|이동|복귀|출발/.test(row[2])?row[2]:node.name;
   // A matched stay/check-out event is one stop, not a second row with the same time.
   if(isHotel){
    const hotel=activityPlace(row,day);
