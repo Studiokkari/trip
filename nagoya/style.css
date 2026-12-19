@@ -11,7 +11,7 @@
 
 /* Shared category badge treatment across the place list and map. */
 .category-icon,.marker[data-category]{background:var(--category-bg,#52677F);color:var(--category-fg,#EEF2F6)}
-.marker[data-category]{border-radius:11px;border:2px solid #fff;min-width:38px;width:38px;height:38px}
+.marker[data-category]{border-radius:50%;border:2px solid #fff;min-width:38px;width:38px;height:38px}
 .marker[data-category].visited::after{content:'✓';position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#16865c;font-size:12px;font-weight:900;border:1px solid #16865c;line-height:1;box-shadow:0 1px 3px #0002}
 [data-category="관광"]{--category-bg:#18865C;--category-fg:#E7F2EC}
 [data-category="쇼핑"]{--category-bg:#CE5A1B;--category-fg:#FFF0E9}
@@ -20,3 +20,5 @@
 [data-category="카페"]{--category-bg:#96603A;--category-fg:#FFF1E7}
 [data-category="숙소"]{--category-bg:#7854CC;--category-fg:#F1EAFF}
 [data-category="기타"]{--category-bg:#52677F;--category-fg:#EEF2F6}
+
+.category-icon{border-radius:50%;}
