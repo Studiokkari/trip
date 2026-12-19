@@ -389,3 +389,28 @@ button.detail-place{text-decoration:underline;text-underline-offset:3px;text-dec
  .route-total{padding:11px 10px}.route-total b{font-size:15px}
  .detail-route-row{grid-template-columns:minmax(64px,24%) minmax(0,1fr);gap:10px;padding:14px 3px}.detail-main{font-size:15px}
 }
+
+/* Map stays above all variable-length content. The detail card never reflows the list. */
+.workspace{display:block;margin-top:6px}
+.map-panel{position:static;overflow:visible}
+.map-frame{position:relative;min-width:0}
+.map-panel .panel-head{padding:12px 4px}
+.map-panel .panel-head h2{margin:0}
+.map-panel #map{height:clamp(300px,42vh,420px);min-height:0;max-height:none}
+#map-legend{padding:9px 4px 5px;gap:7px 12px}
+#detail.selected-detail{
+ position:absolute;z-index:12;bottom:24px;left:12px;width:min(480px,calc(100% - 24px));
+ max-height:46%;overflow:auto;overscroll-behavior:contain;min-height:0;
+ border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 15px #18212e20;
+ background:#fff;padding:13px 34px 13px 12px;align-items:flex-start;
+}
+.detail-close{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;background:#fff;color:var(--muted);font-size:24px;line-height:1;border-radius:8px}
+.detail-close:hover{background:#F1F6FF;color:var(--blue)}
+#detail .detail-cta{gap:6px}
+#detail .detail-cta a,#detail .detail-cta button{white-space:nowrap}
+#view-tabs{margin-top:14px;scroll-margin-top:68px}
+.itinerary-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(365px,1fr);gap:26px;align-items:start}
+.journey-panel{border-bottom:0}
+.agenda-panel{min-width:0}
+@media(max-width:900px){.itinerary-grid{display:block}.journey-panel{border-bottom:1px solid var(--line);padding-top:17px;padding-bottom:17px}.map-panel #map{height:clamp(275px,38vh,385px)}}
+@media(max-width:540px){.map-panel #map{height:clamp(270px,36vh,340px)}#detail.selected-detail{bottom:20px;left:8px;width:calc(100% - 16px);padding:10px 30px 10px 9px}#detail .category-icon{width:34px;height:34px}#detail .detail-cta a,#detail .detail-cta button{font-size:11px;padding:6px 7px}#detail .detail-cta{margin-top:5px}#view-tabs{margin-top:11px}}

@@ -38,7 +38,7 @@ function fareSum(rows){
  for(const r of rows){const s=String(r[6]??"").replace(/,/g,"").trim(),m=s.match(/^(\d+)(?:\s*[~–-]\s*(\d+))?$/);if(!m){unknown=true;continue}low+=+m[1];high+=+(m[2]||m[1])}
  const f=n=>n.toLocaleString("en-US");return (low===high?f(low):f(low)+"~"+f(high))+"엔"+(unknown?" + 미정":"");
 }
-function bindJourney(){ $$("[data-journey-place]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.journeyPlace,true));$$("[data-open-day]").forEach(b=>b.onclick=()=>{filterDay=b.dataset.openDay;selection=null;filterCat="전체";search="";scheduleFocus=null;switchTab("itinerary");render();fitMap();if(window.innerWidth<=900)$("#journey").scrollIntoView({block:"start",behavior:"smooth"})}) }
+function bindJourney(){ $$("[data-journey-place]").forEach(b=>b.onclick=()=>selectPlace(b.dataset.journeyPlace,true));$$("[data-open-day]").forEach(b=>b.onclick=()=>{filterDay=b.dataset.openDay;selection=null;filterCat="전체";search="";scheduleFocus=null;switchTab("itinerary");render();fitMap();revealIfNeeded($("#view-tabs"))}) }
 function overviewRows(rows){
  const unique=new Map();for(const r of rows){const mi=modeInfo(r[4]);if(mi.key==="walk")continue;const k=mi.key+"|"+[r[2],r[3]].sort().join("|");if(!unique.has(k))unique.set(k,r)}
  return TRANSIT.map(m=>{const rr=[...unique.values()].filter(r=>modeInfo(r[4]).key===m.key);if(!rr.length)return "";return '<div class="network-mode"><span class="network-mode-name"><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span><div class="network-links">'+rr.map(r=>'<div class="network-link">'+placeButton(r[2],r[2],"network-node")+'<span class="network-connector" style="--route-color:'+m.color+'"><span>↔</span></span>'+placeButton(r[3],r[3],"network-node")+'</div>').join("")+'</div></div>'}).join("");
@@ -49,14 +49,14 @@ function renderJourney(){
  let content="";
  if(isAll){
   content='<div class="network">'+overviewRows(rows)+'</div>';
-  content+='<p class="route-note">숙소 추천: 1/21–23 다카야마역·노히 버스센터 도보권 (2박) · 1/23–26 사카에역 도보권 (3박). 호텔은 미정.</p>';
  }else if(rows.length){
   let last="";content='<div class="route-timeline">';
   for(const r of rows){const m=modeInfo(r[4]);if(last!==r[2])content+=stop(r[2]);content+='<div class="route-leg" style="--route-color:'+m.color+'"><div class="leg-line"></div><div class="leg-body"><div class="leg-head"><strong>'+esc(r[4])+'</strong><span>'+esc(r[5])+'</span></div><div class="leg-meta"><b>'+esc(fareText(r[6]))+'</b>'+tourLink(r[7],r[9]||"예매·안내")+'</div>'+(r[8]?'<p>'+esc(r[8])+'</p>':'')+'</div></div>'+stop(r[3]);last=r[3]}
   content+='</div><div class="route-total"><span>1인 교통비 예상 합계</span><b>'+esc(fareSum(rows))+'</b></div>';
- }else content='<p class="route-note">이 날짜의 교통 노선이 아직 없어요.</p>';
+ }else content='<p class="route-note">교통 노선 미정</p>';
  const active=TRANSIT.filter(m=>rows.some(r=>modeInfo(r[4]).key===m.key));
- $("#journey").innerHTML='<div class="journey-heading"><h2>'+esc(heading)+'</h2><a class="text-link" href="'+esc(sourceTab(JPLAN.routeGid))+'" target="_blank" rel="noopener">교통 시트</a></div>'+content+'<div class="route-legend">'+active.map(m=>'<span><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span>').join("")+'</div>';
+ $("#journey").innerHTML='<div class="journey-heading"><h2>'+esc(heading)+'</h2><a class="text-link" href="'+esc(sourceTab(JPLAN.routeGid))+'" target="_blank" rel="noopener">교통 시트</a></div>'+content;
+ $("#map-legend").innerHTML=(scheduleFocus||(tab==="places"&&(filterCat!=="전체"||search))?[]:active.filter(m=>!isAll||m.key!=="walk")).map(m=>'<span><i style="--route-color:'+m.color+'"></i>'+esc(m.label)+'</span>').join("");
  $("#journey").querySelector?.(".route-timeline");bindJourney();
 }
 function detailItem(r){
@@ -74,12 +74,12 @@ function renderDetailedSchedule(){
  const d=filterDay,allDays=d==="all";
  const detailHeader='<div class="detail-sheet-heading"><h3>'+(allDays?"날짜별 일정":"시간별 상세 일정")+'</h3><a class="text-link" href="'+esc(sourceTab(JPLAN.detailGid))+'" target="_blank" rel="noopener">세부일정 시트</a></div>';
  const body=allDays?dates.map(tripDaySummary).join(""):detailsFor(d).map(detailItem).join("");
- $("#schedule").innerHTML=detailHeader+(body||'<p class="route-note">세부일정 시트에 내용을 입력하면 여기 표시돼요.</p>')+(!allDays?'<details class="coarse-plan"><summary>원본 일정 요약</summary>'+activitySlots(d).map(slot=>{const v=slot.value,ps=all().filter(p=>slotReferencesPlace(p,slot,d));const t=!v?'<span class="unset">미정</span>':ps.length===1?'<button data-journey-place="'+esc(ps[0].id)+'">'+esc(v)+'</button>':'<span class="slot-main">'+esc(v)+'</span>';return '<div class="schedule-row"><span class="slot">'+esc(slot.type)+'</span><div class="slot-content">'+t+budgetLine(slot.budget)+'</div></div>'}).join("")+'</details>':"");
+ $("#schedule").innerHTML=detailHeader+(body||'<p class="route-note">세부일정 미정</p>');
  bindJourney();
 }
 function drawTransportRoutes(w,h,left,top){
  const layer=$("#transport-lines");if(!layer)return;
- if(tab==="meals"||tab==="lodgings"||scheduleFocus||(tab==="places"&&(filterCat!=="전체"||search))){layer.innerHTML="";return}
+ if(scheduleFocus||(tab==="places"&&(filterCat!=="전체"||search))){layer.innerHTML="";return}
  const ps=all(),lines=[],seen=new Set();
  for(const r of routesFor()){const m=modeInfo(r[4]);if(filterDay==="all"&&m.key==="walk")continue;const a=exactPlace(r[2],ps),b=exactPlace(r[3],ps);if(!a||!b||!coordsOK(a)||!coordsOK(b))continue;const key=m.key+"|"+[a.id,b.id].sort().join("|");if(seen.has(key))continue;seen.add(key);
   const p=project(a.lat,a.lng,zoom),q=project(b.lat,b.lng,zoom);const x1=p.x-left,y1=p.y-top,x2=q.x-left,y2=q.y-top;
