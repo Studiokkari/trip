@@ -31,7 +31,7 @@ function placeButton(name,label,css="route-stop-label"){
  return '<span class="'+css+'">'+esc(label||name)+'</span>';
 }
 function isAirPlace(name){return /국제\s*공항|국제선\s*터미널|인천공항|김포공항|항공편/.test(String(name||""))}
-function flightPicto(){return '<img class="picto flight-picto" src="airplane.webp" width="27" height="27" alt="" aria-hidden="true">'}
+function flightPicto(){return '<img class="picto flight-picto" src="airplane.webp?v=2" width="24" height="24" alt="" aria-hidden="true">'}
 function placePicto(p){return isAirPlace(p?.name)?flightPicto():pictogram(p?.category||"교통")}
 function journeyIcon(name){return isAirPlace(name)?flightPicto():placePicto(exactPlace(name))}
 function stop(name){const p=exactPlace(name);return '<div class="route-stop"><span class="route-stop-icon" data-category="'+esc(p?.category||"교통")+'">'+journeyIcon(name)+'</span>'+placeButton(name)+'</div>'}
