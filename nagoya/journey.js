@@ -1,7 +1,9 @@
 /* Trip Note route and itinerary views. The two editable sheet tabs are the source of truth. */
 const JPLAN=window.TRIP_PLAN;
 const TRANSIT=[
- {key:"rail",label:"메이테쓰 열차",color:"#287BF4",test:/메이테쓰|메이테츠|열차|특급|JR/i},
+ {key:"jr",label:"JR 열차",color:"#5263C9",test:/\bJR\b|도카이도선/i},
+ {key:"rail",label:"메이테쓰 열차",color:"#287BF4",test:/메이테쓰|메이테츠|열차|특급/i},
+ {key:"shuttle",label:"셔틀버스",color:"#008477",test:/셔틀/},
  {key:"bus",label:"고속버스",color:"#FF8538",test:/버스/},
  {key:"metro",label:"지하철",color:"#E5AE00",test:/지하철|히가시야마/},
  {key:"linimo",label:"리니모",color:"#7200F5",test:/리니모|linimo/i},
