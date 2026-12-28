@@ -727,4 +727,70 @@ let memories=load('memories',[]);
 function renderMemories(){$('memories').innerHTML=memories.length?memories.map((m,i)=>'<div class="expense-row"><span>'+esc(m)+'</span>'+link(m+' Jangyu Gimhae')+'<button class="danger" aria-label="Delete" data-delete="'+i+'">×</button></div>').join(''):'<p class="muted">'+esc(T(B('장소를 추가해 보세요.','Add a place to revisit.')))+'</p>';$('memories').querySelectorAll('button').forEach(b=>b.onclick=()=>{memories.splice(Number(b.dataset.delete),1);store('memories',memories);renderMemories()})};$('memoryform').onsubmit=e=>{e.preventDefault();const n=$('memoryname').value.trim();if(n){memories.push(n);store('memories',memories);e.target.reset();renderMemories()}};
 function render(){document.documentElement.lang=lang;document.querySelectorAll('[data-ko]').forEach(el=>el.textContent=el.dataset[lang]);$('ko').classList.toggle('active',lang==='ko');$('en').classList.toggle('active',lang==='en');$('ko').setAttribute('aria-pressed',lang==='ko');$('en').setAttribute('aria-pressed',lang==='en');renderDays();renderTimeline();renderMap();cards('bookingGrid',booking,true);cards('foodGrid',food);renderMemories()}
 $('ko').onclick=()=>{lang='ko';store('lang',lang);render()};$('en').onclick=()=>{lang='en';store('lang',lang);render()};$('rain').checked=load('rain',false);document.body.classList.toggle('rain',$('rain').checked);$('rain').onchange=e=>{document.body.classList.toggle('rain',e.target.checked);store('rain',e.target.checked)};$('back-top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});render();
-</script></body></html>
+</script><script id="day-swipe">/* Swipe between itinerary days without intercepting map gestures or vertical scrolling. */
+(function(){
+  function installDaySwipe(){
+    const journey=document.getElementById("journey"), schedule=document.getElementById("schedule"), nav=document.getElementById("days");
+    if(!journey||!schedule||!nav)return;
+    let gesture=null, suppressClickUntil=0;
+    const findTouch=(list,id)=>Array.from(list).find(t=>t.identifier===id);
+    const handleStart=e=>{
+      gesture=null;
+      if(e.touches.length!==1)return;
+      const t=e.touches[0];
+      // Leave the browser's edge-swipe navigation alone.
+      if(t.clientX<22||t.clientX>window.innerWidth-22||e.target.closest("input,textarea,select,[contenteditable=true]"))return;
+      gesture={id:t.identifier,x:t.clientX,y:t.clientY,axis:null};
+      suppressClickUntil=0;
+    };
+    const handleMove=e=>{
+      if(!gesture||e.touches.length!==1){gesture=null;return}
+      const t=findTouch(e.touches,gesture.id);if(!t){gesture=null;return}
+      const dx=Math.abs(t.clientX-gesture.x),dy=Math.abs(t.clientY-gesture.y);
+      if(!gesture.axis&&Math.max(dx,dy)>12){
+        if(dx>dy*1.45)gesture.axis="x";
+        else if(dy>dx*1.1)gesture=null;
+      }
+      if(gesture?.axis==="x"&&e.cancelable)e.preventDefault();
+    };
+    const handleEnd=e=>{
+      const g=gesture;gesture=null;if(!g||e.touches.length)return;
+      const t=findTouch(e.changedTouches,g.id);if(!t)return;
+      const dx=t.clientX-g.x,dy=t.clientY-g.y;
+      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.5)return;
+      const tabs=Array.from(nav.querySelectorAll("[data-day]"));
+      const index=tabs.findIndex(b=>b.getAttribute("aria-pressed")==="true"||b.classList.contains("active"));
+      const next=tabs[index+(dx<0?1:-1)];
+      if(index<0||!next)return;  // No wrap at either end.
+      if(e.cancelable)e.preventDefault();
+      suppressClickUntil=Date.now()+350;
+      // Use the page's normal date selection, preserving all day/map state.
+      next.click();
+      const active=nav.querySelector("[aria-pressed=true]")||nav.querySelector(".active");
+      if(active){
+        const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();
+        if(a.left<n.left)nav.scrollLeft+=a.left-n.left-4;
+        else if(a.right>n.right)nav.scrollLeft+=a.right-n.right+4;
+      }
+      const header=document.querySelector("header");
+      const headerBottom=Math.max(0,header?.getBoundingClientRect().bottom||0);
+      const rect=journey.getBoundingClientRect();
+      // When swiping deep in a long day, start the new day at its heading.
+      if(rect.top<headerBottom+8)window.scrollTo({top:Math.max(0,window.scrollY+rect.top-headerBottom-8),behavior:"instant"});
+      if(journey.animate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        journey.animate([{opacity:.65,transform:"translateX("+(dx<0?14:-14)+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:180,easing:"ease-out"});
+      }
+    };
+    for(const area of [journey,schedule]){
+      area.style.touchAction="pan-y pinch-zoom";
+      area.addEventListener("touchstart",handleStart,{passive:true});
+      area.addEventListener("touchmove",handleMove,{passive:false});
+      area.addEventListener("touchend",handleEnd,{passive:false});
+      area.addEventListener("touchcancel",()=>{gesture=null},{passive:true});
+      area.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installDaySwipe,{once:true});
+  else installDaySwipe();
+})();</script>
+</body></html>
