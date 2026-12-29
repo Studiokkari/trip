@@ -514,3 +514,13 @@ main{padding:18px 18px 85px}
 .flight-picto{object-fit:contain;aspect-ratio:1;display:block;flex:none}
 .route-stop-icon .flight-picto{width:24px;height:24px}
 .marker .flight-picto,.category-icon .flight-picto{filter:brightness(0) invert(1)}
+
+/* Date tabs: keep dates and weekday parentheses intact; size each tab for its label. */
+#days .day{flex:1 0 auto;width:max-content;min-width:86px;max-width:160px;min-height:73px;padding:10px 9px;box-sizing:border-box}
+#days .day b{display:block;white-space:nowrap;word-break:normal;overflow-wrap:normal;max-width:100%}
+#days .day span{display:block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:540px){
+ #days .day{flex:0 0 auto;min-width:86px;min-height:72px;padding:9px 9px}
+ #days .day b{font-size:15px}
+ #days .day span{font-size:11px}
+}
